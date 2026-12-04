@@ -1,4 +1,4 @@
-# Figure S7 RP fit focusing on 9863
+# Figure 5B RP fit focusing on 9863
 graphics.off();rm(list=ls())#clear plots and environment
 library(flexsurv)
 library(tidyverse)
@@ -32,25 +32,50 @@ load("~/data/CMLepi/hBack_63.RData")  # made in S8_mkhBack.R
 D=D|>mutate(LLy=LL+y,ULy=UL+y,EARy=EAR+y)
 # cc1=coord_cartesian(xlim=c(0,22),ylim=c(0,0.25))
 (fsp <- flexsurvspline(Surv(surv, status) ~ 1, data = d,k=2,scale="hazard",bhazard=h))
-(h <- as.data.frame(summary(fsp, type = "hazard", t = seq(0.1,25,0.1))))
+(h <- as.data.frame(summary(fsp, type = "hazard", t = seq(0.1,52,0.1))))
+# (h <- as.data.frame(summary(fsp, type = "hazard", t = seq(0,51,1))))
 (h$y=approx(x=hb$time,y=hb$hazard,xout=h$time)$y)
 (h=h|>mutate(LL=lcl+y,UL=ucl+y,h=est+y))
 # source("LE/setup.R")
-gx=xlab("Years Since Dx")
+txt="Age at Diagnosis in 54-64"
+gx=xlab("Years Since Diagnosis")
 gyE=ylab("Excess Absolute Risk of Death")
 gp=geom_point()
 ghp03=geom_hline(yintercept=c(0.03),col="gray")
 gh0=geom_hline(yintercept=0)
 tc=function(sz) theme_classic(base_size=sz)
 cc1=coord_cartesian(ylim=c(0.0,0.13),xlim=c(0,25))
+cc1=coord_cartesian(ylim=c(0.0,0.1))
 leg=theme(legend.margin=margin(0,0,0,0),
           legend.position= c(0.7, 0.85),legend.text=element_text(size=12))
 D|>ggplot(aes(x=t,y=EARy))+gp+gx+gyE+gh0+tc(13)+leg+
   geom_ribbon(aes(x=time,y=h,ymin=LL, ymax=UL), data=h,alpha=0.2, colour=NA) +
   geom_line(aes(x=time,y=h), data=h) +
-  geom_step(aes(x=time,y=hazard),data=hb)+
+  geom_step(aes(x=time,y=hazard),data=hb)+ 
   theme_minimal() + xlab("Years after diagnosis") + ylab("Hazard") +
   theme(panel.grid.major = element_blank(), panel.grid.minor = element_blank()) +
   geom_errorbar(aes(x=t,y=EARy,ymin=LLy,ymax=ULy),data=D,width=0.2)+ #tc(13)+
+  geom_vline(xintercept = exp(fsp$aux$knots), col="gray80", lty=2)# + cc1
+head(h)
+
+D|>ggplot(aes(x=t,y=EAR))+gp+gx+gyE+gh0+tc(13)+leg+
+  geom_ribbon(aes(x=time,y=est,ymin=lcl, ymax=ucl), data=h,alpha=0.2, colour=NA) +
+  geom_line(aes(x=time,y=est), data=h) + gx + gyE +
+  # theme_minimal() + 
+  # xlab("Years after diagnosis") + ylab("Excess Absolute Risk") +
+  # theme(panel.grid.major = element_blank(), panel.grid.minor = element_blank()) +
+  geom_errorbar(aes(x=t,y=EAR,ymin=LL,ymax=UL),data=D,width=0.2)+ tc(13)+
+  ggtitle(txt)+  theme(plot.title = element_text(size = 10))+
   geom_vline(xintercept = exp(fsp$aux$knots), col="gray80", lty=2) + cc1
-ggsave("LE/outs/supp/S7_RP_63.pdf",width=3.5,height=3.5)
+ggsave("LE/outs/5B_RP_63.pdf",width=4,height=3)
+
+head(h,10)
+(H=h|>filter(near(abs(time) %% 1, 0.5)))
+
+load("~/data/mrt/us_mort.RData") #us_mort is a class vital object (single tibble-like)  
+(Vit=us_mort|>filter(Sex == "Total", Year == 2024))
+Vit=Vit|>filter(Age>58)
+(n59=Vit|>life_table()|>filter(Age==59)) # 24.5 years
+vit=Vit|>mutate(Mortality=H$est+Mortality)
+vit|>life_table()|>filter(Age==59) #17 years =>lost 7.5 lost
+
