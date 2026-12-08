@@ -17,7 +17,7 @@ table(dNA$histo3,dNA$yrdx)
 #      2000 2001 2002 2003 2004 2005 2006 2007 2008 2009 2010 2011 2012 2013 2014 2015 2016 2017 2018 2019 2020 2021 2022 2023
 # 9863   25   20   32   18   22   18   27   14   19   16   19   21   17   14   34   20   26   27   25   23   23   23   27   15
 # 9875    0    1    0    0    0    0    1    0    0    0    1    2    1    0    0    0    0    0    0    1    0    0    1    0
-# So 9875 correlates with getting the Dx before death  
+# So 9875 correlates with getting the Dx before death (no point in getting too precise at an autopsy) 
 d0=d20|>filter(surv==0) # 0 => Dx while alive (i.e. via heath care reporting), but no second visit 
 table(d0$histo3,d0$yrdx) # here it seems more random, as 9875 numbers with S=0 increase with their totals 
 # 2000 2001 2002 2003 2004 2005 2006 2007 2008 2009 2010 2011 2012 2013 2014 2015 2016 2017 2018 2019 2020 2021 2022 2023
@@ -104,110 +104,51 @@ survfit(Surv(surv, COD2=="OC") ~ histo3, data = d) |>
   plot(col=1:2,xlab = "Years since Dx",ylab = "Survival",main = "K-M of OC death")
 legend("topright", levels(d$histo3), col=1:2, lty = 1,bty="n")
 # diff in LC more than OC
-table(d$COD7)  # go to COD7 to zoom in on OCs
-# alive   ASH    CA    CV    DK    IN    LC   YOC 
-#   712    25    84   217    35    30   341   206 
+table(d$COD12)  # go to COD12 to zoom in on OCs
+# alive   ASH   BEN    CA  COPD    CV    DK   ILL    IN    LC   MCA  MSPC   OCD 
+#   712    25    18    49    35   217    35     3    30   341    17    17   151 
 par(mfrow=c(1, 2))
-survfit(Surv(surv, COD7=="CV") ~ histo3, data = d) |>
+survfit(Surv(surv, COD12=="CV") ~ histo3, data = d) |>
   plot(col=1:2,xlab = "Years since Dx",ylab = "Survival",main = "K-M of CVD death") 
 legend("topright", levels(d$histo3), col=1:2, lty = 1,bty="n")
-survfit(Surv(surv, COD7=="YOC") ~ histo3, data = d) |>   
+survfit(Surv(surv, COD12=="YOC") ~ histo3, data = d) |>   
   plot(col=1:2,xlab = "Years since Dx",ylab = "Survival",main = "K-M of YOC death")
 # diff in YOC more than CVD
 par(mfrow=c(1, 1))
-survfit(Surv(surv, COD7=="CA") ~ histo3, data = d) |>
+survfit(Surv(surv, COD12=="CA") ~ histo3, data = d) |>
   plot(col=1:2,xlab = "Years since Dx",ylab = "Survival",main = "K-M of CA death")
 legend("topright", levels(d$histo3), col=1:2, lty = 1,bty="n")
-# better care of other cancer that killed the patient correlates with molecular testing that picks up CML
-dca=d|>filter(COD7=="CA")
+dca=d|>filter(COD12=="CA")
 sort(table(dca$CODS),decreasing=T)  
-# Must believe the top 2 here are really deaths by CML
-
-# In situ, benign or unknown behavior neoplasm 
-#                                           18 
-#               Miscellaneous Malignant Cancer 
-#                                           17 
-#                            Lung and Bronchus 
-#                                           10 
-#                         Non-Hodgkin Lymphoma 
-#                                            7 
-#                       Colon excluding Rectum 
-#                                            5 
-#                                     Pancreas 
-#                                            5 
-#                                       Breast 
-#                                            4 
-#                                    Esophagus 
-#                                            3 
-#                      Kidney and Renal Pelvis 
-#                                            3 
-#                                        Liver 
-#                                            3 
-#                                     Prostate 
-#                                            2 
-#                              Urinary Bladder 
-#                                            2 
-#                            Non-Melanoma Skin 
-#                                            2 
-#                                      Myeloma 
-#                                            1 
-#                                      Stomach 
-#                                            1 
-#                Other Oral Cavity and Pharynx 
-#                                            1 
-#                         Other Cause of Death 
-#                                            0 
-#               Aleukemic, Subleukemic and NOS 
-#                                            0 
-
-# Also suspect CT monitoring of NHL is causing some CML 
-# and that lung radiation therapy is causing CML, or radiation is cause both CML and lung cancer in the same person 
-
-dca
-#          id sex    agedx  yrdx histo3 cancer  surv status   COD COD2  COD7  CODS                                        
-#       <int> <fct>  <int> <dbl> <fct>  <chr>  <dbl>  <dbl> <int> <chr> <fct> <fct>                                       
-#  1  5276857 Male      86  2019 9875   CML    0.611      1    11 OC    CA    Esophagus                                   
-#  2  6160396 Female    81  2020 9863   CML    2.04       1    29 OC    CA    Liver                                       
-#  3 10926214 Female    89  2020 9875   CML    0.214      1   130 OC    CA    In situ, benign or unknown behavior neoplasm
-#  4 11430215 Female    89  2016 9863   CML    1.18       1    14 OC    CA    Colon excluding Rectum                      
-#  5 11605287 Male      85  2017 9863   CML    1.35       1   130 OC    CA    In situ, benign or unknown behavior neoplasm
-#  6 14688847 Male      88  2017 9875   CML    1.06       1    86 OC    CA    Miscellaneous Malignant Cancer              
-#  7 16629184 Male      86  2016 9863   CML    2.43       1    86 OC    CA    Miscellaneous Malignant Cancer              
-#  8 21213220 Male      83  2016 9875   CML    0.342      1    86 OC    CA    Miscellaneous Malignant Cancer              
-#  9 23739529 Male      81  2022 9875   CML    0.159      1    39 OC    CA    Lung and Bronchus                           
-# 10 26019051 Male      87  2016 9875   CML    2.85       1    54 OC    CA    Prostate  
-
-d=d|>mutate(COD2=ifelse(COD==130,"LC",ifelse(COD==86,"LC",COD2)))
-d=d|>mutate(COD7=ifelse(COD==130,"LC",ifelse(COD==86,"LC",COD7)))
-
-par(mfrow=c(1, 2))
-survfit(Surv(surv, COD2=="LC") ~ histo3, data = d) |>
-  plot(col=1:2,xlab = "Years since Dx",ylab = "Survival",main = "K-M of LC death")
-survfit(Surv(surv, COD2=="OC") ~ histo3, data = d) |>   
-  plot(col=1:2,xlab = "Years since Dx",ylab = "Survival",main = "K-M of OC death")
-legend("topright", levels(d$histo3), col=1:2, lty = 1,bty="n")
-# diff in LC more than OC is now even more exaggerated
-
-par(mfrow=c(1, 1))
-survfit(Surv(surv, COD7=="CA") ~ histo3, data = d) |>
-  plot(col=1:2,xlab = "Years since Dx",ylab = "Survival",main = "K-M of CA death")
-legend("topright", levels(d$histo3), col=1:2, lty = 1,bty="n")
-# difference is now much smaller
-dca=d|>filter(COD7=="CA")
-sort(table(dca$CODS),decreasing=T)  
-                                #       Lung and Bronchus                                    Non-Hodgkin Lymphoma 
-                                #                      10                                                       7 
-                                #  Colon excluding Rectum                                                Pancreas 
-                                #                       5                                                       5 
-                                #                  Breast                                               Esophagus 
-                                #                       4                                                       3 
-                                # Kidney and Renal Pelvis                                                   Liver 
-                                #                       3                                                       3 
-                                #                Prostate                                         Urinary Bladder 
-                                #                       2                                                       2 
-                                #       Non-Melanoma Skin                                                 Myeloma 
-                                #                       2                                                       1 
-                                #                 Stomach                           Other Oral Cavity and Pharynx 
-                                #                       1                                                       1 
-                                #    Other Cause of Death                          Aleukemic, Subleukemic and NOS 
-                                #                       0                                                       0 
+#                                       Lung and Bronchus 
+#                                                      10 
+#                                    Non-Hodgkin Lymphoma 
+#                                                       7 
+#                                  Colon excluding Rectum 
+#                                                       5 
+#                                                Pancreas 
+#                                                       5 
+#                                                  Breast 
+#                                                       4 
+#                                               Esophagus 
+#                                                       3 
+#                                 Kidney and Renal Pelvis 
+#                                                       3 
+#                                                   Liver 
+#                                                       3 
+#                                                Prostate 
+#                                                       2 
+#                                         Urinary Bladder 
+#                                                       2 
+#                                       Non-Melanoma Skin 
+#                                                       2 
+#                                                 Myeloma 
+#                                                       1 
+#                                                 Stomach 
+#                                                       1 
+#                           Other Oral Cavity and Pharynx 
+#                                                       1 
+#                                    Other Cause of Death 
+#                                                       0 
+# Suspect CT monitoring of lung cancer and NHL is causing some CML 
+# or radiation is causing both CML and lung cancer in the same person 
