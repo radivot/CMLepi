@@ -23,11 +23,12 @@ Once you have it,  work through the SEER\*Stat Case Listing tutorial and create 
 Incidence - SEER Research Data, 8 Registries, Nov 2025 Sub (1975-2023), i.e. SEER8. Select 
 cases by Site and Morphology.Site recode ICD-O-3/WHO 2008 = Chronic Myeloid Leukemia and choose as 
 column variables: Patient ID, Sex, Age recode with single ages and 90+, 
-Year of diagnosis, ICD-O-3 Hist/behav, Survival Days, and COD to site recode. Execute the session. When it
-completes, select all, right-click on the header, pick display unformatted, and
-export to the files `cml8.txt` and `cml8.dic`. Repeat this changing the database to SEER12 and 
+Year of diagnosis, Histologic Type ICD-O-3, Sequence number, Record number recode, Survival Days, and COD to site recode. 
+Execute the session. When it completes, click on Higlight/Format, All Columns, and Show Column Popup Menu.  In the Popup Menu, click on Display As and pick Unformatted (sometimes it takes a few seconds for this option to show up).
+Now export to the files `cml8.txt` and `cml8.dic`. Repeat this changing the database to SEER12 and 
 SEER20 (i.e. SEER21 excluding IL) and save the results to `cml12.txt/cml12.dic` and `cml20.txt/cml20.dic`. Put these six
-files in the folder `~/data/CMLepi`.
+files in the folder `~/data/CMLepi`.  The SEER Case Listing session file used to create `cml8.txt` and `cml8.dic` is 
+`cml8.sl` in the folder `inst/SEERstat` of this R package. 
 
 
 
