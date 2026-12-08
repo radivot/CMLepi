@@ -24,7 +24,7 @@ Incidence - SEER Research Data, 8 Registries, Nov 2025 Sub (1975-2023), i.e. SEE
 cases by Site and Morphology.Site recode ICD-O-3/WHO 2008 = Chronic Myeloid Leukemia and choose as 
 column variables: Patient ID, Sex, Age recode with single ages and 90+, 
 Year of diagnosis, Histologic Type ICD-O-3, Sequence number, Record number recode, Survival Days, and COD to site recode. 
-Execute the session. When it completes, click on Higlight/Format, All Columns, and Show Column Popup Menu.  In the Popup Menu, click on Display As and pick Unformatted (sometimes it takes a few seconds for this option to show up).
+Execute the session. When it completes, click on Highlight/Format, All Columns, and Show Column Popup Menu.  In the Popup Menu, click on Display As and pick Unformatted (sometimes it takes a few seconds for this option to show up).
 Now export to the files `cml8.txt` and `cml8.dic`. Repeat this changing the database to SEER12 and 
 SEER20 (i.e. SEER21 excluding IL) and save the results to `cml12.txt/cml12.dic` and `cml20.txt/cml20.dic`. Put these six
 files in the folder `~/data/CMLepi`.  The SEER Case Listing session file used to create `cml8.txt` and `cml8.dic` is 
@@ -184,8 +184,7 @@ round(table(d20$cancer,d20$yrdx)*2.4)
 # CML  3698 3650 3206 3605 3715 3746 3739 3888 4063 4320 4438 4754 4687 4987 5210 5218 5297 5167 5218 5398 5093 5623 5261 5549
 # CMML  883  926  934 1068 1044 1013 1099 1116 1154 1363 1354 1433 1313 1606 1651 1606 1819 1819 1939 2134 2076 2318 2278 2645
 ```
-Thus, there are ~5000 new cases of CML per year in the US and the prevalence of CML is ~66000.  The 
-average LE is thus >13.2 (=66k/5k) years, as the system may not yet be at steady state.
+Thus, with 9863 and 9875 combined, there are ~5000 new cases of CML per year in the US.
 
 
 ## SEER Incidence Data
@@ -294,10 +293,8 @@ The figures produced by the script above are
 ![Figure 1A](man/figures/1A_caseCounts.png)
 ![Figure 1B](man/figures/1B_countsByCodes.png)
 
-A sharp rise in 9875 cases around 2010 was not accompanied by nearly as sharp a fall in 9863 cases, so it 
-seems sensitive tests led to additional diagnoses (i.e. totals surging).  It is unclear if the additional 
-cases are healthy normal people being overdiagnosed (and thus overtreated) or cases that would have otherwise been diagnosed as having 
-a different myeloproliferative neoplasm such as chronic myelomonocytic leukemia (CMML).  
+A sharp rise in 9875 cases around 2010 was not accompanied by nearly as sharp a fall in 9863 cases. Our current thinking
+is that young people who both moved to a new registry and got updated as a 9875 case were scored as two separate CML cases. 
 
 
 
@@ -382,7 +379,7 @@ The figures produced by the script above are
 ![Figure 4C](man/figures/4C_deathsAges.png)
 
 Thus, given a mean age at diagnoses of 59 and a normal LE at 59 of 24.5 years, ages at death 
-leveling at ~75 years implies LEs of 16 years and ~8 years (or one-third) of life lost, on average. 
+leveling at ~75 years implies LEs of 16 years and ~8.5 years of life lost, on average. 
 
 
 ## Nationwide Numbers and Ages of Deaths by CML
@@ -491,7 +488,7 @@ Values are small, as they are rate-limited by CML incidence.
 
 
 All of the R scripts used in 
-**Diagnosis of Chronic Myeloid Leukemia at a Mean Age of 59 Implies a Mean Loss of Roughly 8 of 24 Years of Life in the United States**
+**Diagnosis of Chronic Myeloid Leukemia at a Mean Age of 59 Implies a Mean Loss of Roughly 8.5 Years of Life in the United States**
 can be found in [inst/LEpaper](https://github.com/radivot/CMLepi/tree/master/inst/LEpaper). 
 
 
