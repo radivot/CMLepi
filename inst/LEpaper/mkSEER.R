@@ -9,10 +9,10 @@ library(CMLepi)
 #   d20=seer2r("cml20")
 #   save(d20,file="~/data/CMLepi/cml20.RData")
 # })  # 10 secs, so comment out
+d8=NULL #trick to remove problem of load() not assigning its contents explicity
 load("~/data/CMLepi/cml8.RData")
 load("~/data/CMLepi/cml12.RData") 
 load("~/data/CMLepi/cml20.RData") 
-
 ######## using prevalence sessions in SEER*stat I get on jan1 2023, pop average of 2022 and 2023 is 140,038,579.0
 # total is (336.75+334)/2 = 335   based on https://www.multpl.com/united-states-population/table/by-year
 335/140.04 #2.392 = multiplier for SEER20 pop of 140,038,579.0

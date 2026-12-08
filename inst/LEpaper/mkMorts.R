@@ -23,6 +23,7 @@ d=d|>filter(a20!=20)  #only known ages
 d=d|>mutate(ageMid=ifelse(a20==19,92.3,ifelse(a20==0,0.5,ifelse(a20==1,3,(a20-1)*5+2.5))))
 (d=d|>mutate(rate2=num/denom,sex=ifelse(sex==0,"Both",ifelse(sex==1,"Male","Female"))))
 tail(d)
+mrt=Ages=NULL #trick to remove problem of load() not assigning its contents explicity
 SEERaBomb::mkMrtLocal()  #makes ~/data/mrt/mrtUSA.RData from Mx_1x1.txt in ~/data/hmd_countries/USA" 4/6/26 => thru 2024
 load("~/data/mrt/mrtUSA.RData")# mrt is a list of 3 matrices. Used by SEERaBomb::msd() in Figs 5, 6, and 7
 mrt[["Both"]][1:5,1:5]
