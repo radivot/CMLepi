@@ -83,8 +83,6 @@ load("~/data/CMLepi/G12.RData") # made in mkMorts.R via CMLepi::mkG12()
 (nms=names(G)) # "CA"   "LC"   "MCA"  "BEN"  "IN"   "DK"   "CV"   "COPD" "MSPC" "ILL"  "ASH"  "OCD" 
 tits
 ######## new rgl problem on mac doesn't let this work in a for loop anymore
-i="CV"  
-i="COPD"  
 i="MSPC"  
 i="ASH"  # also big ridge
 i="OCD"  # big ridge, so lots of covid deaths in here
@@ -95,6 +93,8 @@ i="MCA"
 i="BEN"  
 i="IN"  
 i="DK"  
+i="CV"  
+i="COPD"  
 print(i)
 D=L[[i]]
 D  # scroll through to see that data goes into low 90's with ages pegged by mkAges

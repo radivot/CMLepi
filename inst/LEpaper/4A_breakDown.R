@@ -1,4 +1,4 @@
-## 5A_breakDown.R
+## 4A_breakDown.R
 graphics.off();rm(list=ls())#clear plots and environment 
 library(tidyverse)
 library(vital)  
@@ -44,7 +44,7 @@ D|>ggplot(aes(x=t,y=EAR))+gv0+gp+gl+gx+gyE+gh0+ghp01+tc(13)+geE+ccEAR+jco+
   geom_line(data=dL,col="#0073C2FF",linewidth=1)+
   scale_y_continuous(breaks=c(0,0.016,0.03,0.05,0.075,0.1)) +
   ggtitle(txt)+  theme(plot.title = element_text(size = 10))
-ggsave("LE/outs/5A_breakDown.pdf",width=4,height=3)
+ggsave("LE/outs/4A_breakDown.pdf",width=4,height=3)
 (Vit=us_mort|>filter(Sex == "Total", Year == 2024))
 Vit=Vit|>filter(Age>58)
 (n59=Vit|>life_table()|>filter(Age==59)) # 24.5 years

@@ -27,7 +27,7 @@ D|>ggplot(aes(x=year,y=incid,col=Age))+geom_line()+ jco+
     legend.key.spacing.y = unit(0.0, "cm"),
     legend.margin = margin(t = 0, r = 0, b = 0, l = 0, unit = "pt")
   )
-ggsave("LE/outs/2C_noHelpAt80.pdf",width=3,height=3)
-ggsave("LE/outs/pngs/2C_noHelpAt80.png",width=3,height=3)
+ggsave("LE/outs/6C_noHelpAt80.pdf",width=3,height=3)
+ggsave("LE/outs/pngs/6C_noHelpAt80.png",width=3,height=3)
 
 

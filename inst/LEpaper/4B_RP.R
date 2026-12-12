@@ -1,4 +1,4 @@
-# Figure 5B RP fit focusing on 9863
+# Figure 4B RP fit focusing on 9863
 graphics.off();rm(list=ls())#clear plots and environment
 library(flexsurv)
 library(tidyverse)
@@ -67,7 +67,7 @@ D|>ggplot(aes(x=t,y=EAR))+gp+gx+gyE+gh0+tc(13)+leg+
   geom_errorbar(aes(x=t,y=EAR,ymin=LL,ymax=UL),data=D,width=0.2)+ tc(13)+
   ggtitle(txt)+  theme(plot.title = element_text(size = 10))+
   geom_vline(xintercept = exp(fsp$aux$knots), col="gray80", lty=2) + cc1
-ggsave("LE/outs/5B_RP_63.pdf",width=4,height=3)
+ggsave("LE/outs/4B_RP_63.pdf",width=4,height=3)
 
 head(h,10)
 (H=h|>filter(near(abs(time) %% 1, 0.5)))

@@ -1,4 +1,4 @@
-# 6C_time.R   
+# 5C_time.R   
 graphics.off();rm(list=ls())#clear plots and environment 
 library(tidyverse)  
 load("~/data/CMLepi/grp_KK_63.RData") 
@@ -68,7 +68,7 @@ Dt|>filter(cause%in%codA)|>mutate(cause=factor(cause,levels=codA))|>
   gyE+scale_y_continuous(minor_breaks=NULL,breaks=EARbrks)+ 
   scale_x_continuous(breaks=c(0,10,20))+ 
   jco+tc(14)+ leg + gx
-ggsave(file="LE/outs/6C_time.pdf",height=4.5,width=4.5) # LC + TKI driven excess risks
+ggsave(file="LE/outs/5C_time.pdf",height=4.5,width=4.5) # LC + TKI driven excess risks
 
 sbb=theme(strip.background=element_blank(),strip.text=element_text(size=10)) 
 codA=c("LC","CVDK","ASH","CV","DK")
@@ -80,7 +80,7 @@ Dt|>filter(!cause%in%codA)|>mutate(cause=factor(cause))|>
   gyE+scale_y_continuous(minor_breaks=NULL,breaks=EARbrks)+ 
   scale_x_continuous(breaks=c(0,10,20))+ 
   jco+tc(13)+ leg + gx +facet_wrap(~cause,nrow=2)+sbb #+coord_cartesian(ylim=c(-0.005,0.05))
-ggsave(file="LE/outs/6C_timePanel.pdf",height=4,width=10) 
+ggsave(file="LE/outs/5C_timePanel.pdf",height=4,width=10) 
 
 d=D|>select(t,EARocd,EARcvdk,EAR)
 d=d|>mutate(ratio=EARcvdk/EAR,t=t+0.5)  # 40%
@@ -90,7 +90,7 @@ gx=xlab("Years Since Dx")
 gy=ylab("TKI/Total EAR Ratio")
 gv=geom_vline(xintercept=c(15),col="gray")
 d|>ggplot(aes(x=t,y=ratio))+gh0+gv+geom_line()+geom_point(size=0.5)+ gyE+gx+gy+tc(12)+coord_cartesian(ylim=c(0,1))
-ggsave(file="LE/outs/6C_propTKI.pdf",height=3,width=3) 
+ggsave(file="LE/outs/5C_propTKI.pdf",height=3,width=3) 
 # average over times >2 years, TKI account for roughly 25% of total EAR.  
 # focus on times >10 years in 7B_time.R to get average ratio at steady state
 

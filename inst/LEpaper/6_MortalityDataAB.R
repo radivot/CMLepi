@@ -23,15 +23,18 @@ d|>group_by(year)|>summarize(n=sum(count))|>
   annotate('text',x=2026.3,y=20,label='2024',col="gray50",size=3)+
   annotate('text',x=1971.3,y=20,label='1969',col="gray50",size=3)+
   geom_vline(xintercept=c(1969,2000,2007,2017,2020,2024),col="gray")
-ggsave("LE/outs/2A_deathCounts.pdf",width=5,height=3)
-ggsave("LE/outs/2A_deathCounts.png",width=5,height=3)
+ggsave("LE/outs/6A_deathCounts.pdf",width=5,height=3)
+ggsave("LE/outs/6A_deathCounts.png",width=5,height=3)
+(D=d|>group_by(year)|>summarize(n=sum(count)))
+D|>filter(year>1997)
+1367/1802 # 76%
 d|>group_by(year)|>summarize(mage=weighted.mean(age,count))|> filter(year>1998)|>
   ggplot(aes(x=year,y=mage))+geom_point()+labs(y="Mean age at death",x="Year of Deaths")+
   scale_y_continuous(breaks=c(65,70,75))+
   scale_x_continuous(breaks=c(1999,2010,2024))+
   theme_classic(base_size=14)
-ggsave("LE/outs/2B_deathAges.pdf",width=3,height=3)  
-ggsave("LE/outs/2B_deathAges.png",width=3,height=3)  
+ggsave("LE/outs/6B_deathAges.pdf",width=3,height=3)  
+ggsave("LE/outs/6B_deathAges.png",width=3,height=3)  
 ## Compare death counts in 2000-2023 nationwide to those estimated via SEER incidence COD info.
 d|>filter(year%in%c(2000:2023))|>summarize(n=sum(count)) #total of 28085 deaths by CML in 2000-2023
 8194*2.4# 19.66k by CML with Dx in 2000-2023 + 14.5k alive in 2000 implies an upper limit of 34k dead by CML. 

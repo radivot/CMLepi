@@ -1,4 +1,4 @@
-## 3_workflow.R
+## 2_workflow.R
 graphics.off();rm(list=ls())#clear plots and environment 
 library(tidyverse)
 library(splines)
@@ -32,7 +32,7 @@ jco=ggsci::scale_color_jco()
 Dr|>ggplot(aes(x=year,y=EAR,col=yG))+geE+geom_point(size=0.7) + jco+#scale_y_log10(breaks=EARbrks)+
   geom_line(aes(y=fit),data=pD)+cc1+
   scale_y_log10(breaks=EARbrks)+tc(13)+ghp2+ghp03+ylab("Excess Absolute Risk of Death")+leg+labs(x="Year",color="data through")
-ggsave(file="LE/outs/3_workflowEARm.pdf",height=3,width=3) # EAR for males
+ggsave(file="LE/outs/2_workflowEARm.pdf",height=3,width=3) # EAR for males
 
 (US=reshape2::acast(D|>select(year,age,m),age~year,value.var="m")) # get into matrix form
 (Ages=seq(min(D$age),max(D$age)))

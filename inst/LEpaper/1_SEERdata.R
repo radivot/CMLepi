@@ -127,10 +127,46 @@ table(d20$CODS=="Miscellaneous Malignant Cancer") # 312
 table(d20$CODS=="Other Cause of Death") # 1806 
 
 8194*2.4# 19665.6 US CML patient deaths by a leukemia in 2000-2023 among those Diagnosed in 2000-2023
-
+5210/8194 #63% are correct
 # these final calcs also exist in mkSEER.R.  They are now also in here since they follow next in the text 
 dc=d8|>filter(yrdx<2000)
 (dc=dc|>mutate(year=yrdx+surv,status=ifelse(year>2000,0,1)))
 table(dc$status) # 1206 alive; 12*1206 = 14472 is prevalence of cases alive entering 2000 
 table(d8$status) # 5500 alive, 9419 dead;12*5500 = 66000 is prevalence on dec31 2023
+
+
+dd=d12|>filter(yrdx>=2000)
+table(dd$status) # 7390 deaths by all causes (AC)
+table(dd$COD2) # 2079 by leukemia, 2536 by other causes
+sort(table(dd$CODS)) 
+table(dd$CODS=="Chronic Myeloid Leukemia")       # 1423 by CML  1423/2079=68.4% are correct
+table(dd$CODS=="Aleukemic, Subleukemic and NOS") # 197 by sub-Leu  (much less NOS so better in SEER8)
+table(dd$CODS=="Acute Myeloid Leukemia")          # 193 by AML
+table(dd$CODS=="Acute Monocytic Leukemia")        # 1 AMoL => AML=194
+table(dd$CODS=="Chronic Lymphocytic Leukemia")   # 56 by CLL
+table(dd$CODS=="Acute Lymphocytic Leukemia")     # 37 by ALL
+table(dd$CODS=="Other Myeloid/Monocytic Leukemia") # 117 by OML
+table(dd$CODS=="Other Acute Leukemia")          # 52 by OAL
+table(dd$CODS=="Other Lymphocytic Leukemia") # 3 OLL
+table(dd$CODS=="Lung and Bronchus")# 100 lung cancer deaths  3.5 fold reduction, 5210/1423=3.66 right on
+
+
+dd=d8|>filter(yrdx>=2000)
+table(dd$status) # 3263 deaths by all causes (AC)
+table(dd$COD2) # 1428 by leukemia, 1835 by other causes
+sort(table(dd$CODS)) 
+table(dd$CODS=="Chronic Myeloid Leukemia")       # 978 by CML  978/1428=68.5% are correct
+table(dd$CODS=="Aleukemic, Subleukemic and NOS") # 143 by sub-Leu  (much less NOS so better in SEER8)
+table(dd$CODS=="Acute Myeloid Leukemia")          # 126 by AML
+table(dd$CODS=="Acute Monocytic Leukemia")        # 1 AMoL => AML=127
+table(dd$CODS=="Chronic Lymphocytic Leukemia")   # 40 by CLL
+table(dd$CODS=="Acute Lymphocytic Leukemia")     # 22 by ALL
+table(dd$CODS=="Other Myeloid/Monocytic Leukemia") # 79 by OML
+table(dd$CODS=="Other Acute Leukemia")          # 37 by OAL
+table(dd$CODS=="Other Lymphocytic Leukemia") # 2 OLL
+table(dd$CODS=="Lung and Bronchus")# 77 lung cancer deaths 351/77  4.5 fold reduction, 5210/978=5.3
+
+
+
+
 
