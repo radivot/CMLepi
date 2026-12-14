@@ -1,4 +1,4 @@
-# 4_yearsLost.R   (This script produces Figures 4A, 4B and 4C of an upcoming CML LE paper)
+# 3_S3_yearsLost.R   (This script produces Figures 3A, 3B, 3C a d S3 of an upcoming CML LE paper)
 graphics.off();rm(list=ls()) 
 library(tidyverse)
 tc=function(sz) theme_classic(base_size=sz)
@@ -43,7 +43,7 @@ D|>ggplot(aes(x=Year,y=ex))+gh+gv+
   scale_y_continuous(breaks=c(0,6,16,24.5),limits=c(0,25))+
   scale_x_continuous(breaks=c(1992,2000,2010,2019,2024))+
   theme(axis.text.x = element_text(size = 9) )
-ggsave("LE/outs/3B_normalLEs0to25.pdf",width=3,height=2)
+# ggsave("LE/outs/3B_normalLEs0to25.pdf",width=3,height=2)
 
 
 D|>ggplot(aes(x=Year,y=ex))+gh+gv+ 

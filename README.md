@@ -301,7 +301,6 @@ Thus, CML patient LEs are roughly 16 years on average.
 
 
 ``` r
-# 4_yearsLost.R   (This script produces Figures 4A, 4B and 4C of an upcoming CML LE paper)
 graphics.off();rm(list=ls()) 
 library(tidyverse)
 tc=function(sz) theme_classic(base_size=sz)
@@ -325,8 +324,8 @@ D|>ggplot(aes(x=yrdx,y=mage,group=histo3,col=histo3)) + gh + gv + geom_line()+tc
   labs(y="Mean Age at Dx",x="Year of Dx",col="ICD-O-3")+
   scale_x_continuous(breaks=c(1992,2000,2007,2023))+
   scale_y_continuous(breaks=c(50,53,56,59))+myt
-ggsave("LE/outs/4A_dxAges.pdf",width=2.5,height=2) 
-ggsave("LE/outs/4A_dxAges.png",width=2.5,height=2) 
+ggsave("LE/outs/3A_dxAges.pdf",width=2.5,height=2) 
+ggsave("LE/outs/3A_dxAges.png",width=2.5,height=2) 
 
 # get life expectancy at 59 as function of years
 # https://github.com/robjhyndman/vital  updated for US HMD data
@@ -344,8 +343,8 @@ D|>ggplot(aes(x=Year,y=ex))+gh+gv+
   geom_line()+tc(13)+labs(y="LE at Age 59",x="Year") + 
   scale_x_continuous(breaks=c(1992,2000,2010,2019,2024))+
   theme(axis.text.x = element_text(size = 9) )
-ggsave("LE/outs/4B_normalLEs.pdf",width=3,height=2)
-ggsave("LE/outs/4B_normalLEs.png",width=3,height=2)
+ggsave("LE/outs/3B_normalLEs.pdf",width=3,height=2)
+ggsave("LE/outs/3B_normalLEs.png",width=3,height=2)
 
 head(d<-d12|>filter(histo3%in%c(9863,9875))) #15325 
 d=d|>mutate(surv=ifelse(surv>50,0,surv)) 
@@ -361,17 +360,17 @@ DT|>ggplot(aes(x=yrDth,y=mage,group=histo3,col=histo3)) + gh + geom_line()+tc(13
   scale_y_continuous(breaks=seq(65,75,5))+geom_smooth()+
   scale_x_continuous(breaks=c(1975,1986,1992,2000,2010,2023))+ myt +
 theme(legend.position = c(0.85,0.18))
-ggsave("LE/outs/4C_deathsAges.pdf",width=2.5,height=2)
-ggsave("LE/outs/4C_deathsAges.png",width=2.5,height=2)
+ggsave("LE/outs/3C_deathsAges.pdf",width=2.5,height=2)
+ggsave("LE/outs/3C_deathsAges.png",width=2.5,height=2)
 
 ```
 
 
 The figures produced by the script above are
 
-![Figure 4A](man/figures/4A_dxAges.png)
-![Figure 4B](man/figures/4B_normalLEs.png)
-![Figure 4C](man/figures/4C_deathsAges.png)
+![Figure 3A](man/figures/3A_dxAges.png)
+![Figure 3B](man/figures/3B_normalLEs.png)
+![Figure 3C](man/figures/3C_deathsAges.png)
 
 Thus, given a mean age at diagnoses of 59 and a normal LE at 59 of 24.5 years, ages at death 
 leveling at ~75 years implies LEs of 16 years and ~8.5 years of life lost, on average. 
@@ -432,9 +431,9 @@ d|>filter(year%in%c(2000:2023))|>summarize(n=sum(count)) #total of 28085 deaths 
 
 This produces a plot that shows a large drop in 1999 due to removal of CMML from the definition of CML,
 tyrosine kinase inhibitor (TKI) mediated drops that started in 2001, and now, ~1200 US deaths by CML each year.  
-![Figure 2A](man/figures/2A_deathCounts.png)
+![Figure 6A](man/figures/6A_deathCounts.png)
 Also seen via this script is plateauing of the mean age at death, perhaps to ~75 years.  
-![Figure 2B](man/figures/2B_deathAges.png)
+![Figure 6B](man/figures/6B_deathAges.png)
 
 ## Nationwide CML Mortality Rates
 
@@ -444,13 +443,13 @@ with Cause of death recode with COVID-19 as pages, Age recode with <1 year olds 
 Execute and export it to `rates.txt` and `rates.dic`. Place these files in `~/data/CMLepi`.  You can then run this script.
 
 ``` r
-# 2_MortalityDataC.R  #### shows death rate drops in 80's being small 
+# 6C_MortalityDataC.R  #### shows death rate drops in 80's being small 
 library(tidyverse)
 nms=c("COD","a20","year","rate","num","denom")
 d=read_tsv("~/data/CMLepi/rates.txt", col_names=nms) 
 d=d|>mutate(age=ifelse(a20==19,92.5,ifelse(a20==0,0.5,ifelse(a20==1,3,(a20-1)*5+2.5))))
 d=d|>mutate(year=year+1968)
-d=d|>filter(year!=1968,a20!=20)  #1968 is the sum over all years 
+d=d|>filter(year!=1968,a20!=20)  # 1968 is the sum over all years 
 d=d|>filter(COD==78) # 78="        Chronic Myeloid Leukemia" (see rates.dic file)
 (d=d|>filter(age>=30))
 (d=d|>filter(year>=1999))
@@ -472,18 +471,18 @@ D|>ggplot(aes(x=year,y=incid,col=Age))+geom_line()+
     legend.key.spacing.y = unit(0.0, "cm"),
     legend.margin = margin(t = 0, r = 0, b = 0, l = 0, unit = "pt")
   )
-ggsave("LE/outs/2C_noHelpAt80.pdf",width=3,height=3)
-ggsave("LE/outs/2C_noHelpAt80.png",width=3,height=3)
+ggsave("LE/outs/6C_noHelpAt80.pdf",width=3,height=3)
+ggsave("LE/outs/6C_noHelpAt80.png",width=3,height=3)
 
 ```
 
 This produces a plot that shows very little prevention of death by CML in elderly populations. 
-![Figure 2C](man/figures/2C_noHelpAt80.png)
+![Figure 6C](man/figures/6C_noHelpAt80.png)
 Values are small, as they are rate-limited by CML incidence.  
 
 
 All of the R scripts used in 
-**Diagnosis of Chronic Myeloid Leukemia at a Mean Age of 59 Implies a Mean Loss of Roughly 8.5 Years of Life in the United States**
+**Chronic Myeloid Leukemia Patient Life Expectancy Losses Remain Significant in the United States**
 can be found in [inst/LEpaper](https://github.com/radivot/CMLepi/tree/master/inst/LEpaper). 
 
 
