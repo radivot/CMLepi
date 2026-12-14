@@ -8,7 +8,7 @@ Description: The goal is to move code complexity out of analysis scripts and int
 License: MIT + file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
-Depends: dplyr, SEER2R
+Depends:  R (>= 4.1.0), dplyr, SEER2R
 Imports: stringr, forcats, mgcv
 Suggests: 
     testthat (>= 3.0.0)
