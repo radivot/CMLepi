@@ -1,4 +1,4 @@
-# 6_MortalityDataC.R  #### shows death rate drops in 80's being small 
+# 6_cdcRates.R  #### shows death rate drops in 80's being small 
 library(tidyverse)
 load("~/data/CMLepi/cdcMrt.RData") # d is 248.6k × 10 (includes all causes). See mkMorts.R
 d=d|>filter(COD==78) # 78="        Chronic Myeloid Leukemia" (see CDC.dic file)

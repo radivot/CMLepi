@@ -378,29 +378,57 @@ leveling at ~75 years implies LEs of 16 years and ~8.5 years of life lost, on av
 
 ## Nationwide Numbers and Ages of Deaths by CML
 
-To explore numbers of deaths by CML nationwide create a SEER\*Stat Frequency Session using (as data)
-Mortality - All COD, Aggregated Total U.S. (1969-2024) <Katrina/Rita Population Adjustment>.
-Select deaths using Site and Morphology.Cause of death recode with COVID-19 = Chronic Myeloid Leukemia, make a Table
-with Age recode with <1 year olds and 90+ in rows and Year of Death in columns, execute it, and export it 
-to `CMLdeaths.txt` and `CMLdeaths.dic.` Place these files in `~/data/CMLepi.`  You can then run the following script.
+To explore numbers, ages and rates of deaths in nationwide vital statistics data 
+from the CDC (raw death certificates) create a SEER\*Stat Rate Session using as data  
+Mortality - All COD, Aggregated Total U.S. (1969-2024) <Katrina/Rita Population Adjustment>  
+and make a Table with Cause of death recode as pages, Age recode with <1 year olds and 90+ 
+and User-Defined Sex (no totals) as rows, and user defined Year of Death (no totals) as columns; 
+the SEER\*Stat session file `CDC.si` in the `seshs` folder of `inst/LEpaper` can be used to set this up. 
+Execute this session and export the resulting matrix, with comma separators of 1000s suppressed, 
+to create `CDC.txt` and `CDC.dic`. Put these two files in `~/data/CMLepi.`  You can then run the following script.
 
 ``` r
-# 6_MortalityDataAB.R
+# mkMorts.R  
 library(tidyverse)
-# In SEER*stat, use a frequency session to create the mortality table.
-# Note that case listing makes no sense here since there is no individual level mortality data 
-nms=c("a20","year","count")
-system.time(d <-read_tsv("~/data/CMLepi/CMLdeaths.txt", col_names=nms)) #
-d=d|>mutate(age=ifelse(a20==19,92.5,ifelse(a20==0,0.5,ifelse(a20==1,3,(a20-1)*5+2.5))))
-d=d|>mutate(year=year+1968)
-d=d|>filter(year!=1968,a20!=20)  #1968 is the sum over all years 
-head(d)
-#     a20  year count   age
-#   <dbl> <dbl> <dbl> <dbl>
-# 1     0  1969     1   0.5
-# 2     0  1970     4   0.5
-sum(d$count) # 92610
-d|>group_by(year)|>summarize(n=sum(count))|>
+head(n<-SEER2R::read.SeerStat("~/data/CMLepi/CDC.dic",UseVarLabelsInData=FALSE),3) #get numbers(n)
+head(n<-attr(n,"assignColNames")(n,c("cause","sex","age","rate")),3)
+head(n<-n|>rename(COD=cause,year=Year_no_total,a20=age,num=Count,denom=Population)|>as_tibble(),3)
+d=n|>mutate(year=year+1969)
+d=d|>filter(a20!=20)  #only known ages 
+d=d|>mutate(ageMid=ifelse(a20==19,92.3,ifelse(a20==0,0.5,ifelse(a20==1,3,(a20-1)*5+2.5))))
+(d=d|>mutate(rate2=num/denom,sex=ifelse(sex==0,"Male","Female")))
+tail(d)
+SEERaBomb::mkMrtLocal()  #makes ~/data/mrt/mrtUSA.RData from Mx_1x1.txt in ~/data/hmd_countries/USA" 4/6/26 => thru 2024
+mrt=NULL #to avoid positron "problem"
+load("~/data/mrt/mrtUSA.RData")# mrt is a list of 3 matrices. Used by SEERaBomb::msd() in Figs 5, 6, and 7
+mrt[["Both"]][1:5,1:5]
+CMLepi::mkAges() #makes ~/data/mrt/Ages.RData from ~/data/mrt/mrtUSA.RData 
+Ages=NULL # remove positron "problem"
+load("~/data/mrt/Ages.RData") # Ages = list of PY-weighted 5-year bin age-group midpoints 
+getAge=function(a20,year,sex) Ages[[sex]][[as.character(a20),as.character(year)]]
+(d=d|>mutate(age=pmap_dbl(list(a20,year,sex),getAge))) #update ages 
+save(d,file="~/data/CMLepi/cdcMrt.RData") # 248.64k × 10
+
+#the following lines make Generalized Additive Models (GAM) not needed here, but needed for Figure 5A
+if(1) { # switch to 0 after you run this once
+  system.time(CMLepi::mkG12())#100s. Puts G12.RData in ~/data/CMLepi 
+}
+# also do this block once a year for ageDx specific LT estimates of LEs in Figure 4
+files=c("Deaths_1x1.txt", "Exposures_1x1.txt", "Population.txt", "Mx_1x1.txt")
+files=paste0("~/data/hmd_countries/USA/stats/",files)
+us_mort=vital::read_hmd_files(files)
+save(us_mort,file="~/data/mrt/us_mort.RData") #us_mort is one big tibble used by life table methods in R package vital
+
+```
+
+
+``` r
+# 6AB_cdcCntsNages.R
+library(tidyverse)
+load("~/data/CMLepi/cdcMrt.RData") # d is 248.6k × 10 (includes all causes). See mkMorts.R
+d=d|>filter(COD==78) # 78="        Chronic Myeloid Leukemia" (see CDC.dic file)
+sum(d$num) # 92610
+d|>group_by(year)|>summarize(n=sum(num))|>
   ggplot(aes(x=year,y=n))+geom_point()+labs(y="Number of Deaths by CML",x="Year of Death")+
   ylim(c(0,NA))+theme_classic(base_size=14)+
   geom_hline(yintercept=c(1200),col="gray")+
@@ -410,23 +438,23 @@ d|>group_by(year)|>summarize(n=sum(count))|>
   annotate('text',x=2026.3,y=20,label='2024',col="gray50",size=3)+
   annotate('text',x=1971.3,y=20,label='1969',col="gray50",size=3)+
   geom_vline(xintercept=c(1969,2000,2007,2017,2020,2024),col="gray")
-ggsave("LE/outs/6A_deathCounts.pdf",width=5,height=3)
-ggsave("LE/outs/6A_deathCounts.png",width=5,height=3)
-d|>group_by(year)|>summarize(mage=weighted.mean(age,count))|> filter(year>1998)|>
+ggsave("LE/outs/6A_cdcCntsYear.pdf",width=5,height=3)
+ggsave("LE/outs/pngs/6A_cdcCntsYear.png",width=5,height=3)
+(D=d|>group_by(year)|>summarize(n=sum(num)))
+D|>filter(year>1997)
+1367/1802 # 76%
+d|>group_by(year)|>summarize(mage=weighted.mean(age,num))|> filter(year>1998)|>
   ggplot(aes(x=year,y=mage))+geom_point()+labs(y="Mean age at death",x="Year of Deaths")+
   scale_y_continuous(breaks=c(65,70,75))+
   scale_x_continuous(breaks=c(1999,2010,2024))+
   theme_classic(base_size=14)
-ggsave("LE/outs/6B_deathAges.pdf",width=3,height=3)  
-ggsave("LE/outs/6B_deathAges.png",width=3,height=3)  
+ggsave("LE/outs/6B_cdcAgesYear.pdf",width=3,height=3)  
+ggsave("LE/outs/pngs/6B_cdcAgesYear.png",width=3,height=3)  
 ## Compare death counts in 2000-2023 nationwide to those estimated via SEER incidence COD info.
-d|>filter(year%in%c(2000:2023))|>summarize(n=sum(count)) #total of 28085 deaths by CML in 2000-2023
-5210*2.4# 12.5k by CML with Dx in 2000-2023 + 14.5k alive in 2000 implies an upper limit of 27k dead by CML. 
-# 19.5k + 14.5k = 34k is at least greater than 28k, so Mortality data likely fixed the problem of missclassifications  
-# of deaths as by other leukemias in the Incidence Data. It likely also does a better job of picking up
-# deaths by intense therapy of intense disease, as 8.5k deaths by CML out of 14.5k alive in 2000 still seems high.  
-# Unclear is if the 28k deaths include any via higher rates of CVD deaths caused by chronic use of tyrosine kinase inhibitors. 
-
+d|>filter(year%in%c(2000:2023))|>summarize(n=sum(num)) #total of 28085 deaths by CML in 2000-2023
+8194*2.4# 19.66k by CML with Dx in 2000-2023 + 14.5k alive in 2000 implies an upper limit of 34k dead by CML. 
+# 19.5k + 14.5k = 34k is at least greater than 28k, but 8.5k (28-19.5) deaths by CML out 
+# of 14.5k alive in 2000 still seems high.  
 ```
 
 This produces a plot that shows a large drop in 1999 due to removal of CMML from the definition of CML,
@@ -443,14 +471,10 @@ with Cause of death recode with COVID-19 as pages, Age recode with <1 year olds 
 Execute and export it to `rates.txt` and `rates.dic`. Place these files in `~/data/CMLepi`.  You can then run this script.
 
 ``` r
-# 6C_MortalityDataC.R  #### shows death rate drops in 80's being small 
+# 6C_cdcRates.R  #### shows death rate drops in 80's being small 
 library(tidyverse)
-nms=c("COD","a20","year","rate","num","denom")
-d=read_tsv("~/data/CMLepi/rates.txt", col_names=nms) 
-d=d|>mutate(age=ifelse(a20==19,92.5,ifelse(a20==0,0.5,ifelse(a20==1,3,(a20-1)*5+2.5))))
-d=d|>mutate(year=year+1968)
-d=d|>filter(year!=1968,a20!=20)  # 1968 is the sum over all years 
-d=d|>filter(COD==78) # 78="        Chronic Myeloid Leukemia" (see rates.dic file)
+load("~/data/CMLepi/cdcMrt.RData") # d is 248.6k × 10 (includes all causes). See mkMorts.R
+d=d|>filter(COD==78) # 78="        Chronic Myeloid Leukemia" (see CDC.dic file)
 (d=d|>filter(age>=30))
 (d=d|>filter(year>=1999))
 (D=d|>mutate(Age=cut(age,c(30,60,80,100)))|>group_by(year,Age)|>summarize(n=sum(num),d=sum(denom)))
@@ -460,7 +484,8 @@ labs=c("30-59", "60-79", "80-99")[3:1]
 D=D|>mutate(incid=n/d,Age=factor(Age,levels=ord,labels=labs))
 dput(levels(D$Age))
 lh=theme(legend.direction="horizontal")
-D|>ggplot(aes(x=year,y=incid,col=Age))+geom_line()+
+jco=ggsci::scale_color_jco()
+D|>ggplot(aes(x=year,y=incid,col=Age))+geom_line()+ jco+
   labs(y="CML Mortality Rate",x="Year",col="Age at Death")+scale_y_log10() +
   scale_x_continuous(breaks=c(1999,2010,2024))+theme_classic(base_size=14)+
   theme(
@@ -471,13 +496,13 @@ D|>ggplot(aes(x=year,y=incid,col=Age))+geom_line()+
     legend.key.spacing.y = unit(0.0, "cm"),
     legend.margin = margin(t = 0, r = 0, b = 0, l = 0, unit = "pt")
   )
-ggsave("LE/outs/6C_noHelpAt80.pdf",width=3,height=3)
-ggsave("LE/outs/6C_noHelpAt80.png",width=3,height=3)
+ggsave("LE/outs/6C_cdcRates.pdf",width=3,height=3)
+ggsave("LE/outs/pngs/6C_cdcRates.png",width=3,height=3)
 
 ```
 
 This produces a plot that shows very little prevention of death by CML in elderly populations. 
-![Figure 6C](man/figures/6C_noHelpAt80.png)
+![Figure 6C](man/figures/6C_cdcRates.png)
 Values are small, as they are rate-limited by CML incidence.  
 
 
