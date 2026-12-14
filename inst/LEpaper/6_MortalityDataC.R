@@ -1,4 +1,4 @@
-# 2_MortalityDataC.R  #### shows death rate drops in 80's being small 
+# 6_MortalityDataC.R  #### shows death rate drops in 80's being small 
 library(tidyverse)
 nms=c("COD","a20","year","rate","num","denom")
 d=read_tsv("~/data/CMLepi/rates.txt", col_names=nms) 

@@ -121,8 +121,8 @@ mapCOD12=function(D){
 # 10  8958 Male      52  1997   9863 CML     4.36      1    78 LC    LC    Chronic Myeloid Leukemia   
 ```
 
-We use `seer2r()` to make SEER CML incidence binary files that load much faster 
-downstream as follows. 
+CMLepi's `seer2r()` makes a single R binary out of a dic/txt pair of files exported from a 
+SEER*stat Case Listing Matrix.
 
 
 ``` r
@@ -184,10 +184,10 @@ Thus, with 9863 and 9875 combined, there are ~5000 new cases of CML per year in 
 
 ## SEER Data
 
-SEER binaries produced above can be used to plot counts of new CML cases per year. The first 
-plot shows the sum of cases defined by either the older code 9863 (based on detection of the Philadelphia Chromosome)
-or the newer code 9875 (based on detection of *BCR::ABL1*). The second plot shows counts for each code separately. In it, while 9875 use is on 
-the rise, 9863 use is not vanishing. The following script also 
+SEER binaries produced above can be used to plot counts of new CML cases per year. The first plot below shows the sum 
+of cases defined by either the older code 9863 or the newer code 9875 (based on detection of *BCR::ABL1*). 
+The second plot below shows counts for each code 
+separately. In it, while 9875 use is on the rise, 9863 use is not vanishing. The script below also 
 shows that there is substantial misclassification of deaths by CML as deaths by other leukemias.
 
 ``` r
@@ -385,7 +385,7 @@ with Age recode with <1 year olds and 90+ in rows and Year of Death in columns, 
 to `CMLdeaths.txt` and `CMLdeaths.dic.` Place these files in `~/data/CMLepi.`  You can then run the following script.
 
 ``` r
-# 2_MortalityDataAB.R
+# 6_MortalityDataAB.R
 library(tidyverse)
 # In SEER*stat, use a frequency session to create the mortality table.
 # Note that case listing makes no sense here since there is no individual level mortality data 
@@ -410,15 +410,15 @@ d|>group_by(year)|>summarize(n=sum(count))|>
   annotate('text',x=2026.3,y=20,label='2024',col="gray50",size=3)+
   annotate('text',x=1971.3,y=20,label='1969',col="gray50",size=3)+
   geom_vline(xintercept=c(1969,2000,2007,2017,2020,2024),col="gray")
-ggsave("LE/outs/2A_deathCounts.pdf",width=5,height=3)
-ggsave("LE/outs/2A_deathCounts.png",width=5,height=3)
+ggsave("LE/outs/6A_deathCounts.pdf",width=5,height=3)
+ggsave("LE/outs/6A_deathCounts.png",width=5,height=3)
 d|>group_by(year)|>summarize(mage=weighted.mean(age,count))|> filter(year>1998)|>
   ggplot(aes(x=year,y=mage))+geom_point()+labs(y="Mean age at death",x="Year of Deaths")+
   scale_y_continuous(breaks=c(65,70,75))+
   scale_x_continuous(breaks=c(1999,2010,2024))+
   theme_classic(base_size=14)
-ggsave("LE/outs/2B_deathAges.pdf",width=3,height=3)  
-ggsave("LE/outs/2B_deathAges.png",width=3,height=3)  
+ggsave("LE/outs/6B_deathAges.pdf",width=3,height=3)  
+ggsave("LE/outs/6B_deathAges.png",width=3,height=3)  
 ## Compare death counts in 2000-2023 nationwide to those estimated via SEER incidence COD info.
 d|>filter(year%in%c(2000:2023))|>summarize(n=sum(count)) #total of 28085 deaths by CML in 2000-2023
 5210*2.4# 12.5k by CML with Dx in 2000-2023 + 14.5k alive in 2000 implies an upper limit of 27k dead by CML. 

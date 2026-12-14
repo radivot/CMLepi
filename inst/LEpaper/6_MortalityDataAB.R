@@ -1,4 +1,4 @@
-# 2_MortalityDataAB.R
+# 6_MortalityDataAB.R
 library(tidyverse)
 # In SEER*stat, use a frequency session to create the mortality table.
 # Note that case listing makes no sense here since there is no individual level mortality data 
