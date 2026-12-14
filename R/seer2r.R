@@ -15,7 +15,7 @@ seer2r=function(db,path="~/data/CMLepi") {
   # library(SEER2R)
 
   # gimmick to get rid of unwanted notes in R CMD check
-  id=sex=agedx=histo3=surv=yrdx=cancer=COD=CODS=COD2=COD12=histS=site=Year=Age=ICDO3=mapCOD12=NULL
+  id=sex=agedx=histo3=surv=yrdx=cancer=COD=CODS=COD2=COD12=Year=Age=ICDO3=mapCOD12=NULL
 
   (inF=file.path(path,paste0(db,".dic")))
   # n = SEER2R::read.SeerStat(inF,UseVarLabelsInData=FALSE) #get numbers(n)
@@ -29,14 +29,11 @@ seer2r=function(db,path="~/data/CMLepi") {
 
   # c = SEER2R::read.SeerStat(inF,UseVarLabelsInData=TRUE)
   c = read.SeerStat(inF,UseVarLabelsInData=TRUE)
-  c<-attr(c,"getSubDataByVarName")(c,c("ICDO3","site"))
-  (c=c|>rename(histS=ICDO3,CODS=site)|>as_tibble())
-  (d=bind_cols(n,c))
-  (d=d|>mutate(histo3=as.numeric(str_sub(histS,end=4)),.after=ICDO3))
+  c<-attr(c,"getSubDataByVarName")(c,c("COD_to_site_recode"))
+  d$CODS=c
   d=d|>filter(histo3%in%c(9863,9875,9945)) #leave out rare jCMML=9946 and atypical CML=9876
   (d=d|>mutate(cancer=ifelse(histo3%in%c(9863,9875),"CML","CMML"),.after=histo3))
-  d=d|>select(-histS,-ICDO3)
-  d=d|>filter(agedx<120) #leave out unknown ages coded as age = 125
+  d=d|>filter(agedx<120) #leave out unknown ages coded as age = 125 (in case default is unchecked in Selection)
   d=d|>mutate(COD2=ifelse(COD==0,"alive",ifelse((COD>=74)&(COD<=85)|(COD==89),"LC","OC")),.after=COD)
   d=d|>mutate(CODS=as_factor(CODS)) #to save a little memory
 

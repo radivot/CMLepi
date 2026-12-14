@@ -39,83 +39,81 @@ R package **SEER2R**'s function `read.SeerStat()`. The following work is done by
 ``` r
 # pak::pak("cran/SEER2R") #installs fine from  GitHub even though no longer on CRAN
 library(SEER2R)
-n8 = read.SeerStat("~/data/CMLepi/cml8.dic",UseVarLabelsInData=FALSE) #get numbers(n)
-head(n8<-attr(n8,"assignColNames")(n8,c("id","sex","Age","Year","ICDO3","surv","COD")))
+d = read.SeerStat("~/data/CMLepi/cml8.dic",UseVarLabelsInData=FALSE) #get numbers(n)
+head(d<-attr(d,"assignColNames")(d,c("id","sex","Age","Year","ICDO3","surv","COD")))
 library(tidyverse)
-(n8=n8|>rename(yrdx=Year,agedx=Age)|>as_tibble())
-n8=n8|>mutate(yrdx=yrdx+1800,surv=surv/365.25)
-n8=n8|>mutate(status=as.numeric(COD>0),.after=surv)
-n8=n8|>mutate(sex=ifelse(sex==1,"Male","Female"))
-(n8=n8|>mutate(sex=as_factor(sex)))
+(d=d|>rename(yrdx=Year,agedx=Age,histo3=ICDO3)|>as_tibble())
+d=d|>mutate(yrdx=yrdx+1800,surv=surv/365.25)
+d=d|>mutate(histo3=histo3+8000)
+d=d|>mutate(status=as.numeric(COD>0),.after=surv)
+d=d|>mutate(sex=ifelse(sex==1,"Male","Female"))
+(d=d|>mutate(sex=as_factor(sex)))
 
-c8 = read.SeerStat("~/data/CMLepi/cml8.dic",UseVarLabelsInData=TRUE) 
-head(c8<-attr(c8,"getSubDataByVarName")(c8,c("ICDO3","site")))
-(c8=c8|>rename(histS=ICDO3,CODS=site)|>as_tibble())
-(d8=bind_cols(n8,c8))
-(d8=d8|>mutate(histo3=as.numeric(str_sub(histS,end=4)),.after=ICDO3))
-table(d8$histo3)
+c = read.SeerStat("~/data/CMLepi/cml8.dic",UseVarLabelsInData=TRUE) 
+head(c<-attr(c,"getSubDataByVarName")(c,c("COD_to_site_recode")))
+d$CODS=c
+table(d$histo3)
 #  9863  9875  9876  9945  9946 
-# 10856  4065   116  4331    63
-d8=d8|>filter(histo3%in%c(9863,9875,9945)) #leave out rare jCMML=9946 and atypical CML=9876
-table(d8$histo3,d8$yrdx)
-#      1975 1976 1977 1978 1979 1980 1981 1982 1983 1984 1985 1986 1987 1988 1989 1990 1991
-# 9863  244  264  222  237  270  250  242  239  254  251  304  241  263  279  230  246  263
-# 9875    0    0    0    0    0    0    0    0    0    0    0    0    0    0    0    0    0
-# 9945    0    0    0    0    0    0    0    0    0    1    0   34   34   33   42   45   63
-#
-#      1992 1993 1994 1995 1996 1997 1998 1999 2000 2001 2002 2003 2004 2005 2006 2007 2008
-# 9863  273  273  291  296  261  275  266  275  275  254  212  220  210  222  239  241  240
-# 9875    0    0    1    2    1    1    2    4    2   38   35   39   58   48   68   74  102
-# 9945   50   70   72   76   90   95   72   98   91   89  111  109  121   95  108  111  103
-#
-#      2009 2010 2011 2012 2013 2014 2015 2016 2017 2018 2019 2020 2021 2022 2023
-# 9863  209  190  165  142  154  127  137  157  134  138  170  107  137  131  136
-# 9875   82  164  211  236  223  258  241  291  276  230  284  274  307  259  254
-# 9945  143  121  132  122  144  150  145  163  182  181  184  185  221  198  247
-(d8=d8|>mutate(cancer=ifelse(histo3%in%c(9863,9875),"CML","CMML"),.after=histo3))
-(d8=d8|>select(-histS,-ICDO3))
-(d8=d8|>mutate(COD2=ifelse(COD==0,"alive",ifelse((COD>=74)&(COD<=85)|(COD==89),"LC","OC")),.after=COD))
-(d8=d8|>mutate(CODS=as_factor(CODS))) #to save a little memory
+# 10854  4065   116  4331    63 
 
-mapCOD7=function(D){
-  COD=D$COD #start with vec of integers. Map to a vec of Strings
-  CODt=rep("UNK",dim(D)[1]) #set default to "unknown" type of death
-  CODt[COD==0]="alive"
-  CODt[(COD>=1)&(COD<=73)|(COD==86)|(COD==90)]="CA"
-  CODt[(COD>=74)&(COD<=85)|(COD==89)]="LC"
-  CODt[COD==130]="CA" #in situ (benign)
-  CODt[(COD>=133)&(COD<=145)]="IN" # infection
-  CODt[COD==148]="DK"  # diabetes
-  CODt[COD==151]="YOC"  # alzheimers -> yet other causes
-  CODt[COD==154]="CV"  # heart disease
-  CODt[COD==157]="CV" # hypertension without HD
-  CODt[COD==160]="CV"  #cerebroVasc"
-  CODt[COD==163]= "CV" #"athero"
-  CODt[COD==166]= "CV"     #"aoritic aneurysm"
-  CODt[COD==169]= "CV"  #"other disease of Vasc"
-  CODt[COD==172]= "IN" #"pneumonia"
-  CODt[COD==175]="YOC" # COPD, no signal so smoking makes both. chronic obstructive pulminary disease
-  CODt[COD==178]="YOC" # ulcer
-  CODt[COD==181]="YOC" # liver disease
-  CODt[COD==184]="DK" # kidney disease
-  CODt[COD==199]="ASH" #"accidents"
-  CODt[COD==202]="ASH"  #"suicide"
-  CODt[COD==205]="ASH" # homocide"
-  CODt[COD%in%c(187,190,193)]="YOC" # perinatal conditions
-  CODt[COD%in%c(196,208,252)]="YOC" # other causes, including ill-defined and unknown
-  # CODt[COD==252]="UNK" # same if no comment => all accounted for
-  D$COD7=CODt
-  D|>relocate(COD7, .after = COD2)
-}
+d=d|>filter(histo3%in%c(9863,9875,9945)) #leave out rare jCMML=9946 and atypical CML=9876
+table(d$histo3,d$yrdx)
+#      1975 1976 1977 1978 1979 1980 1981 1982 1983 1984 1985 1986 1987 1988 1989 1990 1991 1992 1993 1994 1995 1996 1997 1998 1999
+# 9863  244  264  222  236  270  250  242  239  254  251  304  241  263  279  230  246  263  273  272  291  296  261  275  266  275
+# 9875    0    0    0    0    0    0    0    0    0    0    0    0    0    0    0    0    0    0    0    1    2    1    1    2    4
+# 9945    0    0    0    0    0    0    0    0    0    1    0   34   34   33   42   45   63   50   70   72   76   90   95   72   98
+    
+#      2000 2001 2002 2003 2004 2005 2006 2007 2008 2009 2010 2011 2012 2013 2014 2015 2016 2017 2018 2019 2020 2021 2022 2023
+# 9863  275  254  212  220  210  222  239  241  240  209  190  165  142  154  127  137  157  134  138  170  107  137  131  136
+# 9875    2   38   35   39   58   48   68   74  102   82  164  211  236  223  258  241  291  276  230  284  274  307  259  254
+# 9945   91   89  111  109  121   95  108  111  103  143  121  132  122  144  150  145  163  182  181  184  185  221  198  247
 
-(d8=mapCOD7(d8))
-##  A tibble: 19,250 × 12
-#       id sex    agedx  yrdx histo3 cancer  surv status   COD COD2  COD7  CODS                          
+(d=d|>mutate(cancer=ifelse(histo3%in%c(9863,9875),"CML","CMML"),.after=histo3))
+(d=d|>mutate(COD2=ifelse(COD==0,"alive",ifelse((COD>=74)&(COD<=85)|(COD==89),"LC","OC")),.after=COD))
+(d=d|>mutate(CODS=as_factor(CODS))) #to save a little memory
+
+mapCOD12=function(D){
+    COD=D$COD #start with vec of integers. Map to a vec of Strings
+    CODt=rep("UNK",dim(D)[1]) #set default to "unknown" type of death
+    CODt[COD==0]="alive"
+    CODt[(COD>=1)&(COD<=73)|(COD==90)]="CA"
+    CODt[(COD>=74)&(COD<=85)|(COD==89)]="LC"
+    CODt[COD==86]="MCA" #Miscellaneous malignant CAncer
+    CODt[COD==130]="BEN" #in situ (benign)
+    CODt[(COD>=133)&(COD<=145)]="IN" # infection
+    CODt[COD==148]="DK"  # diabetes
+    CODt[COD==151]="MSPC"  # alzheimers -> miscellaneous specific cause
+    CODt[COD==154]="CV"  # heart disease
+    CODt[COD==157]="CV" # hypertension without HD
+    CODt[COD==160]="CV"  #cerebroVasc"
+    CODt[COD==163]= "CV" #"athero"
+    CODt[COD==166]= "CV"     #"aoritic aneurysm"
+    CODt[COD==169]= "CV"  #"other disease of Vasc"
+    CODt[COD==172]= "IN" #"pneumonia"
+    CODt[COD==175]="COPD" # COPD, chronic obstructive pulminary disease
+    CODt[COD==178]="MSPC" # ulcer
+    CODt[COD==181]="MSPC" # liver disease
+    CODt[COD==184]="DK" # kidney disease
+    CODt[COD==196]="ILL" # ill-defined and unknown"
+    CODt[COD==199]="ASH" #"accidents"
+    CODt[COD==202]="ASH"  #"suicide"
+    CODt[COD==205]="ASH" # homocide"
+    CODt[COD%in%c(187,190,193)]="MSPC" # perinatal conditions
+    CODt[COD==208]="OCD" # Other Causes of Death = 208
+    CODt[COD==252]="OCD" # no DC or DC but no COD => send OCD
+    # CODt[COD==252]="UNK" # no DC or DC but no COD (decide later where to send these)
+    D$COD12=CODt
+    D|>relocate(COD12, .after = COD2)
+  }
+
+(d=mapCOD12(d))
+#  A tibble: 19,250 × 12
+#       id sex    agedx  yrdx histo3 cancer  surv status   COD COD2  COD12 CODS                          
 #    <int> <fct>  <int> <dbl>  <dbl> <chr>  <dbl>  <dbl> <int> <chr> <chr> <fct>                         
 #  1  2075 Female    80  1990   9945 CMML    1.79      1    78 LC    LC    Chronic Myeloid Leukemia      
 #  2  2226 Male      86  1988   9863 CML     1.11      1   154 OC    CV    Diseases of Heart             
 #  3  4093 Female    50  1989   9863 CML     8.10      1   154 OC    CV    Diseases of Heart             
-#  4  5253 Female    71  2002   9863 CML    14.0       1   208 OC    YOC   Other Cause of Death          
+#  4  5253 Female    71  2002   9863 CML    14.0       1   208 OC    OCD   Other Cause of Death          
 #  5  6614 Female    81  2014   9945 CMML    1.68      1    85 LC    LC    Aleukemic, Subleukemic and NOS
 #  6  8674 Male      63  1998   9875 CML     3.72      1    78 LC    LC    Chronic Myeloid Leukemia      
 #  7  8686 Female    77  1998   9863 CML     4.39      1    78 LC    LC    Chronic Myeloid Leukemia      
