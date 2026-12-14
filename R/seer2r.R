@@ -13,23 +13,25 @@
 seer2r=function(db,path="~/data/CMLepi") {
   # pak::pak("cran/SEER2R") #installs fine from  GitHub even though no longer on CRAN
   # library(SEER2R)
-
+  # db="cml8"
+  # path="~/data/CMLepi"
   # gimmick to get rid of unwanted notes in R CMD check
   id=sex=agedx=histo3=surv=yrdx=cancer=COD=CODS=COD2=COD12=Year=Age=ICDO3=mapCOD12=NULL
 
   (inF=file.path(path,paste0(db,".dic")))
-  d = read.SeerStat(inF,UseVarLabelsInData=FALSE) #get numbers
-  d<-attr(d,"assignColNames")(d,c("id","sex","Age","Year","ICDO3","surv","COD"))
-  (d=d|>rename(yrdx=Year,agedx=Age)|>as_tibble())
+  dn = read.SeerStat(inF,UseVarLabelsInData=FALSE) #get numbers
+  dn<-attr(dn,"assignColNames")(dn,c("id","sex","Age","Year","ICDO3","surv","COD"))
+  (d=dn|>rename(yrdx=Year,agedx=Age,histo3=ICDO3)|>as_tibble())
   d=d|>mutate(yrdx=yrdx+1800,surv=surv/365.25)
+  d=d|>mutate(histo3=histo3+8000)
   d=d|>mutate(status=as.numeric(COD>0),.after=surv)
   d=d|>mutate(sex=ifelse(sex==1,"Male","Female"))
   (d=d|>mutate(sex=as_factor(sex)))
 
   # c = SEER2R::read.SeerStat(inF,UseVarLabelsInData=TRUE)
-  c = read.SeerStat(inF,UseVarLabelsInData=TRUE)
-  c<-attr(c,"getSubDataByVarName")(c,c("COD_to_site_recode"))
-  d$CODS=c
+  dc = read.SeerStat(inF,UseVarLabelsInData=TRUE)
+  dc<-attr(dc,"getSubDataByVarName")(dc,c("COD_to_site_recode"))
+  d$CODS=dc
   d=d|>filter(histo3%in%c(9863,9875,9945)) #leave out rare jCMML=9946 and atypical CML=9876
   (d=d|>mutate(cancer=ifelse(histo3%in%c(9863,9875),"CML","CMML"),.after=histo3))
   d=d|>filter(agedx<120) #leave out unknown ages coded as age = 125 (in case default is unchecked in Selection)
