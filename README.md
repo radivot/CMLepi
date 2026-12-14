@@ -127,7 +127,7 @@ downstream as follows.
 
 
 ``` r
-# mkSEERincid.R  (name of this R script)
+# mkSEER.R  (name of this R script)
 library(tidyverse)
 library(CMLepi)
 d8=seer2r("cml8")
@@ -183,9 +183,9 @@ round(table(d20$cancer,d20$yrdx)*2.4)
 Thus, with 9863 and 9875 combined, there are ~5000 new cases of CML per year in the US.
 
 
-## SEER Incidence Data
+## SEER Data
 
-SEER Incidence Data binaries produced above can be used to plot counts of new CML cases per year. The first 
+SEER binaries produced above can be used to plot counts of new CML cases per year. The first 
 plot shows the sum of cases defined by either the older code 9863 (based on detection of the Philadelphia Chromosome)
 or the newer code 9875 (based on detection of *BCR::ABL1*). The second plot shows counts for each code separately. In it, while 9875 use is on 
 the rise, 9863 use is not vanishing. The following script also 
