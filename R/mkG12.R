@@ -119,7 +119,7 @@ mkG12<-function(seerHome="~/data/CMLepi",
     # i="LC"
     print(i)
     D=L[[i]]
-    (D=D|>filter(age>20,sex!="Both"))  # also remove sex="Both" in G12
+    (D=D|>filter(age>20,sex!="Both",year>=1975))  # also remove sex="Both" in G12
     D$sex=as_factor(D$sex)
     D$is_2020 <- as.numeric(D$year == 2020)
     D$is_2021 <- as.numeric(D$year == 2021)
