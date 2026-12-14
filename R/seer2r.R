@@ -19,7 +19,7 @@ seer2r=function(db,path="~/data/CMLepi") {
 
   (inF=file.path(path,paste0(db,".dic")))
   d = read.SeerStat(inF,UseVarLabelsInData=FALSE) #get numbers
-  d<-attr(d,"assignColNames")(n,c("id","sex","Age","Year","ICDO3","surv","COD"))
+  d<-attr(d,"assignColNames")(d,c("id","sex","Age","Year","ICDO3","surv","COD"))
   (d=d|>rename(yrdx=Year,agedx=Age)|>as_tibble())
   d=d|>mutate(yrdx=yrdx+1800,surv=surv/365.25)
   d=d|>mutate(status=as.numeric(COD>0),.after=surv)

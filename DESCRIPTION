@@ -8,7 +8,6 @@ Description: The goal is to move code complexity out of analysis scripts and int
 License: MIT + file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 8.0.0
 Depends: dplyr, SEER2R
 Imports: stringr, forcats, mgcv
 Suggests: 
@@ -16,3 +15,4 @@ Suggests:
 Config/testthat/edition: 3
 URL: https://github.com/radivot/CMLepi
 BugReports: https://github.com/radivot/CMLepi/issues
+Config/roxygen2/version: 8.1.2
