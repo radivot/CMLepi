@@ -18,14 +18,13 @@ seer2r=function(db,path="~/data/CMLepi") {
   id=sex=agedx=histo3=surv=yrdx=cancer=COD=CODS=COD2=COD12=Year=Age=ICDO3=mapCOD12=NULL
 
   (inF=file.path(path,paste0(db,".dic")))
-  # n = SEER2R::read.SeerStat(inF,UseVarLabelsInData=FALSE) #get numbers(n)
-  n = read.SeerStat(inF,UseVarLabelsInData=FALSE) #get numbers(n)
-  n<-attr(n,"assignColNames")(n,c("id","sex","Age","Year","ICDO3","surv","COD"))
-  (n=n|>rename(yrdx=Year,agedx=Age)|>as_tibble())
-  n=n|>mutate(yrdx=yrdx+1800,surv=surv/365.25)
-  n=n|>mutate(status=as.numeric(COD>0),.after=surv)
-  n=n|>mutate(sex=ifelse(sex==1,"Male","Female"))
-  (n=n|>mutate(sex=as_factor(sex)))
+  d = read.SeerStat(inF,UseVarLabelsInData=FALSE) #get numbers
+  d<-attr(d,"assignColNames")(n,c("id","sex","Age","Year","ICDO3","surv","COD"))
+  (d=d|>rename(yrdx=Year,agedx=Age)|>as_tibble())
+  d=d|>mutate(yrdx=yrdx+1800,surv=surv/365.25)
+  d=d|>mutate(status=as.numeric(COD>0),.after=surv)
+  d=d|>mutate(sex=ifelse(sex==1,"Male","Female"))
+  (d=d|>mutate(sex=as_factor(sex)))
 
   # c = SEER2R::read.SeerStat(inF,UseVarLabelsInData=TRUE)
   c = read.SeerStat(inF,UseVarLabelsInData=TRUE)
