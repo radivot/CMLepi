@@ -1,4 +1,4 @@
-# mkGrp.R focusing on 9863, EE = exclude both;  KK = keep both (of S=NA and S=0)  
+# mkGrp.R KK = keep both of S=NA and S=0; ignore rest, e.g. EE = exclude both,    
 graphics.off();rm(list=ls())#clear plots and environment 
 library(survival)
 library(tidyverse)  
@@ -9,12 +9,12 @@ load("~/data/CMLepi/cml.RData") #made in 1_SEERdata.R  53.2k
 d=d|>mutate(COD12=as.factor(COD12))|>filter(histo3==9863) #35.2k
 levels(d$COD12) # alive" "ASH"   "BEN"   "CA"    "COPD"  "CV"    "DK"    "ILL"   "IN"    "LC"    "MCA"   "MSPC"  "OCD"  
 (d0=d|>filter(yrdx>=2000)) #27.6k  
-d0|>filter(agedx==90) #884 × 12
-d0|>filter(surv>80) #525 × 12
-d0|>filter(surv==0) #192 × 12
+d0|>filter(agedx==90) # 884 × 12
+d0|>filter(surv>80) # 525 × 12
+d0|>filter(surv==0) # 192 × 12
 (dKK=d0|>filter(agedx<90)) #26.7k 
-dKK|>filter(surv>80) #409 × 12
-dKK|>filter(surv==0) #172 × 12
+dKK|>filter(surv>80) # 409 × 12
+dKK|>filter(surv==0) # 172 × 12
 dKK=dKK|>mutate(agedx=agedx+0.5,yrdx=yrdx+0.5) # keep in mind that doing this pushes some people's surv times into 2024.  
 sum(dKK$status) # 12997 deaths
 i="KKold"  # keep everything
@@ -34,8 +34,8 @@ if (i=="DIFF") {
 } 
 if (i=="OLD") {
   d=d0|>filter(agedx==90) # 1085
-  d|>filter(surv>80) #117 × 12
-  d|>filter(surv==0) #21 × 12  
+  d|>filter(surv>80) # 117 × 12
+  d|>filter(surv==0) # 21 × 12  
   d=d|>mutate(surv=ifelse(surv>80,0.001,surv)) # go with KK as making the most sense
   d=d|>mutate(surv=ifelse(surv==0,0.001,surv)) 
   d=d|>mutate(agedx=92.6,yrdx=yrdx+0.5) # keep in mind that doing this pushes some people's surv times beyond 2024 (will pool all as if 2024)  
@@ -69,7 +69,7 @@ if (i=="KKold") {
 (Dayt=Dayt|>mutate(MCA=ifelse(COD12=="MCA",1,0),.before=COD))
 (Dayt=Dayt|>mutate(MSPC=ifelse(COD12=="MSPC",1,0),.before=COD))
 (Dayt=Dayt|>mutate(OCD=ifelse(COD12=="OCD",1,0),.before=COD))
-system.time(dASH<-biostat3::survRate(Surv(PY,ASH)~age+year+t+sex, data=Dayt)|>tibble())   
+system.time(dASH<-biostat3::survRate(Surv(PY,ASH)~age+year+t+sex, data=Dayt)|>tibble()) # 22 secs  
 system.time(dBEN<-biostat3::survRate(Surv(PY,BEN)~age+year+t+sex, data=Dayt)|>tibble())   
 system.time(dCA<-biostat3::survRate(Surv(PY,CA)~age+year+t+sex, data=Dayt)|>tibble())   
 system.time(dCOPD<-biostat3::survRate(Surv(PY,COPD)~age+year+t+sex, data=Dayt)|>tibble())   
@@ -108,7 +108,7 @@ system.time(dOCD<-biostat3::survRate(Surv(PY,OCD)~age+year+t+sex, data=Dayt)|>ti
 D$is_2020 <- as.numeric(D$year == 2020)
 D$is_2021 <- as.numeric(D$year == 2021)
 D$is_2022 <- as.numeric(D$year == 2022)
-save(D,file=paste0("~/data/CMLepi/D_",i,"_63.RData")) #save intermediate since above takes time
+save(D,file=paste0("~/data/CMLepi/D_",i,"_Grps.RData")) #save intermediate since above takes time
 D=D|>mutate(num=ASH,denom=PY)
 D$Eash=as.numeric(exp(predict(G[["ASH"]],D,qr=TRUE)))
 D=D|>mutate(num=BEN)
@@ -138,15 +138,17 @@ D=D|>select(-is_2020,-is_2021,-is_2022)
 load("~/data/mrt/us_mort.RData") 
 (m<-us_mort |>filter(Sex != "Total", Year > 1974)|>select(year=Year,age=Age,sex=Sex,m=Mortality) ) 
 (D=left_join(D,m))
-D=D|>mutate(O=ASH+BEN+CA+COPD+CV+DK+ILL+IN+LC+MCA+MSPC+OCD,E=m*PY, # O and E are for all cause (AC) mortality
+D=D|>mutate(O=ASH+BEN+CA+COPD+CV+DK+ILL+IN+LC+MCA+MSPC+OCD,E=m*PY,         # O and E are for all cause (AC) mortality
             Echk=Eash+Eben+Eca+Ecopd+Ecv+Edk+Eill+Ein+Elc+Emca+Emspc+Eocd) # check that fits sum into alighment with HMD totals
-save(D,file=paste0("~/data/CMLepi/grp_",i,"_63.RData"))
+
+# save(D,file=paste0("~/data/CMLepi/grp_",i,"_63.RData")) # forgot why 63 was in here
+save(D,file=paste0("~/data/CMLepi/g12_",i,".RData"))
 D|>select(ASH:OCD,O)|>colSums()
-  # ASH   BEN    CA  COPD    CV    DK   ILL    IN    LC   MCA  MSPC   OCD     O 
-  # 321   400   929   366  2440   441    76   442  5750   225   202  1348 12940 
-D12|>filter(age<=20)|>select(ASH:OCD)|>colSums()|>sum() # yes, 85 young deaths cut out
+# ASH   BEN    CA  COPD    CV    DK   ILL    IN    LC   MCA  MSPC   OCD     O 
+# 321   400   929   366  2440   441    76   442  5750   225   202  1348 12940 
+D12|>filter(age<=20)|>select(ASH:OCD)|>colSums()|>sum() # 57 young deaths cut out
 D|>select(E,Echk,O)|>colSums()
- #       E      Echk         O 
- # 3928.732  3914.119 12940.000 
+#       E      Echk         O 
+# 3928.732  3914.119 12940.000 
 # expectations 14 off is not bad since fits were not constrained to sum to the total, and totals are SEER vs HMD  
 
