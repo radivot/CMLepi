@@ -287,7 +287,7 @@ The figures produced by the script above are
 ![Figure 1A](man/figures/1A_caseCounts.png)
 ![Figure 1B](man/figures/1B_countsByCodes.png)
 
-A sharp rise in 9875 cases around 2010 was not accompanied by nearly as sharp a fall in 9863 cases, as if 
+A sharp rise in 9875 cases around 2010 was not accompanied by nearly as sharp a fall in 9863 cases. We speculate that 
 people who both moved to a new registry and got updated as a 9875 case became two separate cases. If so, our 
 estimate of ~5000 new cases per year above might more accurately be ~4000 new cases per year. 
 
