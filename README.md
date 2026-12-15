@@ -17,7 +17,7 @@ remotes::install_github("radivot/CMLepi")
 ```
 
 To use it you must first gain access to the [SEER Research Data](https://seer.cancer.gov/data/)
-(no need for the Plus version) via a Windows-only program called SEER\*stat. 
+(no need for the Plus version) via a Windows-only program called SEER\*Stat. 
 This involves requesting access and waiting to get it. 
 Once you have it,  work through the SEER\*Stat Case Listing tutorial and create one using 
 Incidence - SEER Research Data, 8 Registries, Nov 2025 Sub (1975-2023), i.e. SEER8. Select 
@@ -27,7 +27,8 @@ Year of diagnosis, Histologic Type ICD-O-3, Survival Days, and COD to site recod
 Execute the session. When it completes, click on Highlight/Format, All Columns, and Show Column Popup Menu.  In the Popup Menu, click on Display As and pick Unformatted.
 Now export to the files `cml8.txt` and `cml8.dic`. Repeat this changing the database to SEER12 and 
 SEER20 (i.e. SEER21 excluding IL) and save the results to `cml12.txt/cml12.dic` and `cml20.txt/cml20.dic`. Put these six
-files in the folder `~/data/CMLepi`.  SEER\*Stat session files used are in the `seshs` folder of `inst/LEpaper` of this source code; note that `inst/LEpaper` moves up a level to `LEpaper` upon installation. 
+files in the folder `~/data/CMLepi`.  SEER\*Stat session files used are in the `seshs` folder of `inst/LEpaper`; 
+note that folders below `inst` moves up a level upon installation . 
 
 
 
@@ -121,15 +122,14 @@ mapCOD12=function(D){
 # 10  8958 Male      52  1997   9863 CML     4.36      1    78 LC    LC    Chronic Myeloid Leukemia   
 ```
 
-CMLepi's `seer2r()` makes a single R binary out of a dic/txt pair of files exported from a 
-SEER*stat Case Listing Matrix.
+The code above is used below to move 3 SEER databases into 3 R binary files. 
 
 
 ``` r
 # mkSEER.R  (name of this R script)
 library(tidyverse)
 library(CMLepi)
-d8=seer2r("cml8")
+d8=seer2r("cml8")  #the code above is in this CMLepi R function
 save(d8,file="~/data/CMLepi/cml8.RData")
 d12=seer2r("cml12")
 save(d12,file="~/data/CMLepi/cml12.RData")
@@ -179,16 +179,15 @@ round(table(d20$cancer,d20$yrdx)*2.4)
 # CML  3698 3650 3206 3605 3715 3746 3739 3888 4063 4320 4438 4754 4687 4987 5210 5218 5297 5167 5218 5398 5093 5623 5261 5549
 # CMML  883  926  934 1068 1044 1013 1099 1116 1154 1363 1354 1433 1313 1606 1651 1606 1819 1819 1939 2134 2076 2318 2278 2645
 ```
-Thus, with 9863 and 9875 combined, there are ~5000 new cases of CML per year in the US.
+Thus, with 9863 and 9875 combined, there appears to be over 5000 new cases of CML per year in the US.
 
 
 ## SEER Data
 
-SEER binaries produced above can be used to plot counts of new CML cases per year. The first plot below shows the sum 
-of cases defined by either the older code 9863 or the newer code 9875 (based on detection of *BCR::ABL1*). 
-The second plot below shows counts for each code 
-separately. In it, while 9875 use is on the rise, 9863 use is not vanishing. The script below also 
-shows that there is substantial misclassification of deaths by CML as deaths by other leukemias.
+SEER binaries produced above can be used to create plots of numbers of new CML cases per year. The first plot shows the sum 
+of both types of cases, 9863 and 9875, which is based on *BCR::ABL1* detection. 
+The second plot shows counts for each code separately. In it, while 9875 use is on the rise, 9863 use is not vanishing. 
+The script below also shows that there is substantial misclassification of deaths by CML as deaths by other leukemias.
 
 ``` r
 # 1_SEERdata.R  (makes Figure 1A and 1B of a CML LE paper in the works)
@@ -288,8 +287,8 @@ The figures produced by the script above are
 ![Figure 1A](man/figures/1A_caseCounts.png)
 ![Figure 1B](man/figures/1B_countsByCodes.png)
 
-A sharp rise in 9875 cases around 2010 was not accompanied by nearly as sharp a fall in 9863 cases. Our current thinking
-is that young people who both moved to a new registry and got updated as a 9875 case were scored as two separate CML cases. 
+A sharp rise in 9875 cases around 2010 was not accompanied by nearly as sharp a fall in 9863 cases. It is as if
+people who both moved to a new registry and got updated as a 9875 case were scored as two separate CML cases. 
 
 
 
@@ -378,14 +377,13 @@ leveling at ~75 years implies LEs of 16 years and ~8.5 years of life lost, on av
 
 ## Nationwide Numbers and Ages of Deaths by CML
 
-To explore numbers, ages and rates of deaths in nationwide vital statistics data 
-from the CDC (raw death certificates) create a SEER\*Stat Rate Session using as data  
-Mortality - All COD, Aggregated Total U.S. (1969-2024) <Katrina/Rita Population Adjustment>  
-and make a Table with Cause of death recode as pages, Age recode with <1 year olds and 90+ 
-and User-Defined Sex (no totals) as rows, and user defined Year of Death (no totals) as columns; 
-the SEER\*Stat session file `CDC.si` in the `seshs` folder of `inst/LEpaper` can be used to set this up. 
-Execute this session and export the resulting matrix, with comma separators of 1000s suppressed, 
-to create `CDC.txt` and `CDC.dic`. Put these two files in `~/data/CMLepi.`  You can then run the following script.
+To explore nationwide numbers, ages and rates of deaths, create a SEER\*Stat Rate Session using the
+database Mortality - All COD, Aggregated Total U.S. (1969-2024) and make a Table with 
+Cause of death recode as pages, Age recode with <1 year olds and 90+ 
+and User-Defined Sex (no totals) as rows, and user defined Year of Death (no totals) as columns. 
+The SEER\*Stat session for this was saved in `CDC.si` in the `seshs` folder of `inst/LEpaper` can be used to set this up. 
+Execute this session and export the matrix, with comma separators of 1000s suppressed, 
+to `CDC.txt` and `CDC.dic`. Put these files in `~/data/CMLepi.`  You can then run the following setup script.
 
 ``` r
 # mkMorts.R  
@@ -418,8 +416,11 @@ files=c("Deaths_1x1.txt", "Exposures_1x1.txt", "Population.txt", "Mx_1x1.txt")
 files=paste0("~/data/hmd_countries/USA/stats/",files)
 us_mort=vital::read_hmd_files(files)
 save(us_mort,file="~/data/mrt/us_mort.RData") #us_mort is one big tibble used by life table methods in R package vital
-
 ```
+
+
+The main binary produced above is `cdcMrt.RData`.  It is used to make the plots below.
+
 
 
 ``` r
@@ -459,16 +460,14 @@ d|>filter(year%in%c(2000:2023))|>summarize(n=sum(num)) #total of 28085 deaths by
 
 This produces a plot that shows a large drop in 1999 due to removal of CMML from the definition of CML,
 tyrosine kinase inhibitor (TKI) mediated drops that started in 2001, and now, ~1200 US deaths by CML each year.  
-![Figure 6A](man/figures/6A_deathCounts.png)
+![Figure 6A](man/figures/6A_cdcCntsYear.png)
 Also seen via this script is plateauing of the mean age at death, perhaps to ~75 years.  
-![Figure 6B](man/figures/6B_deathAges.png)
+![Figure 6B](man/figures/6B_cdcAgesYear.png)
 
 ## Nationwide CML Mortality Rates
 
-To plot nationwide CML mortality rates start a SEER\*Stat Rate Session and using 
-Mortality - All COD, Aggregated Total U.S. (1969-2024) <Katrina/Rita Population Adjustment> make a Table
-with Cause of death recode with COVID-19 as pages, Age recode with <1 year olds and 90+ as rows and Year of Death as columns.
-Execute and export it to `rates.txt` and `rates.dic`. Place these files in `~/data/CMLepi`.  You can then run this script.
+The same binary, `cdcMrt.RData`, also contains mortality rate information plotted below.
+
 
 ``` r
 # 6C_cdcRates.R  #### shows death rate drops in 80's being small 
