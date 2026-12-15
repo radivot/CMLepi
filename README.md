@@ -179,18 +179,19 @@ round(table(d20$cancer,d20$yrdx)*2.4)
 # CML  3698 3650 3206 3605 3715 3746 3739 3888 4063 4320 4438 4754 4687 4987 5210 5218 5297 5167 5218 5398 5093 5623 5261 5549
 # CMML  883  926  934 1068 1044 1013 1099 1116 1154 1363 1354 1433 1313 1606 1651 1606 1819 1819 1939 2134 2076 2318 2278 2645
 ```
-Thus, with 9863 and 9875 combined, there appears to be over 5000 new cases of CML per year in the US.
+Thus, with 9863 and 9875 combined, considering all 3 databases, there appears to be roughly 5000 new 
+cases of CML per year in the US.
 
 
 ## SEER Data
 
 SEER binaries produced above can be used to create plots of numbers of new CML cases per year. The first plot shows the sum 
-of both types of cases, 9863 and 9875, which is based on *BCR::ABL1* detection. 
-The second plot shows counts for each code separately. In it, while 9875 use is on the rise, 9863 use is not vanishing. 
+of both types of cases, 9863 (not otherwise specified) and 9875 (confirmed *BCR::ABL1* posistive). 
+The second plot shows counts for each code separately. In it, 9875 use rose in 2009-2011 far faster than 9863 use fell. 
 The script below also shows that there is substantial misclassification of deaths by CML as deaths by other leukemias.
 
 ``` r
-# 1_SEERdata.R  (makes Figure 1A and 1B of a CML LE paper in the works)
+# 1_SEERdata.R  (makes Figures 1A and 1B of a CML LE paper in the works)
 graphics.off();rm(list=ls()) 
 library(tidyverse)
 load("~/data/CMLepi/cml20.RData") 
@@ -239,15 +240,15 @@ system.time(save(d,file="~/data/CMLepi/cml.RData"))  # 0.1 secs
 hist(d$surv) #outlier cluster past 80 are unknown survival times
 (du=d|>filter(surv>80)) # 668 with unknown survival times = 89.7
 table(du$status) # 666 of 668 are dead
-(d0=d|>filter(surv==0)) #261 likely left registry area right after Dx
+(d0=d|>filter(surv==0)) # 261 likely left registry area right after Dx
 table(d$agedx)
 
-dOld=d|>filter(agedx>=90) #1295
+dOld=d|>filter(agedx>=90) # 1295
 table(dOld$status)# 91 alive, 1204 dead
-table(dOld$COD2) #635 by LC, 569 by OC
+table(dOld$COD2) # 635 by LC, 569 by OC
 dOldOC=dOld|>filter(COD2=="OC")
 sort(table(dOldOC$CODS)) # heart=223, cerebroVasc=25, athero=11 => 223+25+11=259 in text
-table(dOld$COD7) #263 by CVD (3 more via hypertension + 1 via aortic aneurism)
+table(dOld$COD7) # 263 by CVD (3 more via hypertension + 1 via aortic aneurism)
 table(dOld$status,dOld$yrdx) # tells us to take it up thru 2017 to have most cases dead
 dOld=dOld|>filter(surv<80) # 1159 => lost 136 to survival unknown
 dOld=dOld|>filter(surv>0) # 1135  => lost 24 more to survival = 0
@@ -287,14 +288,15 @@ The figures produced by the script above are
 ![Figure 1A](man/figures/1A_caseCounts.png)
 ![Figure 1B](man/figures/1B_countsByCodes.png)
 
-A sharp rise in 9875 cases around 2010 was not accompanied by nearly as sharp a fall in 9863 cases. It is as if
-people who both moved to a new registry and got updated as a 9875 case were scored as two separate CML cases. 
+A sharp rise in 9875 cases around 2010 was not accompanied by nearly as sharp a fall in 9863 cases. We speculate that
+people who both moved to a new registry and got updated as a 9875 case were scored as two separate CML cases. If so, our 
+estimate above of there being ~5000 new cases per year in the US might more accurately be ~4000 new cases per year. 
 
 
 
 ## Model-Free LE Estimation
 
-Focusing on cases defined by code 9863 the script below shows that the mean age 
+Focusing on cases defined by code 9863, the script below shows that the mean age 
 at diagnosis held flat at 59 years while the mean age at death leveled off at 75 years. 
 Thus, CML patient LEs are roughly 16 years on average. 
 
@@ -381,7 +383,7 @@ To explore nationwide numbers, ages and rates of deaths, create a SEER\*Stat Rat
 database Mortality - All COD, Aggregated Total U.S. (1969-2024) and make a Table with 
 Cause of death recode as pages, Age recode with <1 year olds and 90+ 
 and User-Defined Sex (no totals) as rows, and user defined Year of Death (no totals) as columns. 
-The SEER\*Stat session for this was saved in `CDC.si` in the `seshs` folder of `inst/LEpaper` can be used to set this up. 
+Our saved SEER\*Stat session file, `inst/LEpaper/seshs/CDC.si`, can be used to set this up. 
 Execute this session and export the matrix, with comma separators of 1000s suppressed, 
 to `CDC.txt` and `CDC.dic`. Put these files in `~/data/CMLepi.`  You can then run the following setup script.
 
@@ -502,10 +504,7 @@ ggsave("LE/outs/pngs/6C_cdcRates.png",width=3,height=3)
 
 This produces a plot that shows very little prevention of death by CML in elderly populations. 
 ![Figure 6C](man/figures/6C_cdcRates.png)
-Values are small, as they are rate-limited by CML incidence.  
-
-
-All of the R scripts used in 
+Values are small, as they are rate-limited by CML incidence.  All of the R scripts used in 
 **Chronic Myeloid Leukemia Patient Life Expectancy Losses Remain Significant in the United States**
 can be found in [inst/LEpaper](https://github.com/radivot/CMLepi/tree/master/inst/LEpaper). 
 
