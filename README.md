@@ -179,16 +179,15 @@ round(table(d20$cancer,d20$yrdx)*2.4)
 # CML  3698 3650 3206 3605 3715 3746 3739 3888 4063 4320 4438 4754 4687 4987 5210 5218 5297 5167 5218 5398 5093 5623 5261 5549
 # CMML  883  926  934 1068 1044 1013 1099 1116 1154 1363 1354 1433 1313 1606 1651 1606 1819 1819 1939 2134 2076 2318 2278 2645
 ```
-Thus, with 9863 and 9875 combined, considering all 3 databases, there appears to be roughly 5000 new 
-cases of CML per year in the US.
+Thus, with 9863 and 9875 combined, considering all 3 databases, there now seems to be ~5000 new cases each year.
 
 
 ## SEER Data
 
 SEER binaries produced above can be used to create plots of numbers of new CML cases per year. The first plot shows the sum 
 of both types of cases, 9863 (not otherwise specified) and 9875 (confirmed *BCR::ABL1* posistive). 
-The second plot shows counts for each code separately. In it, 9875 use rose in 2009-2011 far faster than 9863 use fell. 
-The script below also shows that there is substantial misclassification of deaths by CML as deaths by other leukemias.
+The second plot shows counts for each code separately. In it, 9875 use rose far faster than 9863 use fell. 
+The script below also shows substantial misclassification of deaths by CML as deaths by other leukemias.
 
 ``` r
 # 1_SEERdata.R  (makes Figures 1A and 1B of a CML LE paper in the works)
@@ -288,9 +287,9 @@ The figures produced by the script above are
 ![Figure 1A](man/figures/1A_caseCounts.png)
 ![Figure 1B](man/figures/1B_countsByCodes.png)
 
-A sharp rise in 9875 cases around 2010 was not accompanied by nearly as sharp a fall in 9863 cases. We speculate that
-people who both moved to a new registry and got updated as a 9875 case were scored as two separate CML cases. If so, our 
-estimate above of there being ~5000 new cases per year in the US might more accurately be ~4000 new cases per year. 
+A sharp rise in 9875 cases around 2010 was not accompanied by nearly as sharp a fall in 9863 cases, as if 
+people who both moved to a new registry and got updated as a 9875 case became two separate cases. If so, our 
+estimate of ~5000 new cases per year above might more accurately be ~4000 new cases per year. 
 
 
 
