@@ -179,7 +179,7 @@ round(table(d20$cancer,d20$yrdx)*2.4)
 # CML  3698 3650 3206 3605 3715 3746 3739 3888 4063 4320 4438 4754 4687 4987 5210 5218 5297 5167 5218 5398 5093 5623 5261 5549
 # CMML  883  926  934 1068 1044 1013 1099 1116 1154 1363 1354 1433 1313 1606 1651 1606 1819 1819 1939 2134 2076 2318 2278 2645
 ```
-Thus, with 9863 and 9875 combined, considering all 3 databases, there now seems to be ~5000 new cases each year.
+Thus, combining 9863 and 9875 and using all 3 databases, there seems to be ~5000 new cases each year.
 
 
 ## SEER Data
